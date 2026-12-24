@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PopMash Games — Pop in. Play free.</title>
+<meta name="description" content="Free browser games, no download: Crib Clash, LuminaChess and Just Sudoku. Play a friend with a link or jump in solo.">
+<meta name="theme-color" content="#0a0c28">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PopMash Games — Pop in. Play free.">
+<meta property="og:description" content="Free browser games, no download: Crib Clash, LuminaChess and Just Sudoku. Play a friend with a link or jump in solo.">
+<meta property="og:url" content="https://popmash.pages.dev/">
+<meta property="og:image" content="https://popmash.pages.dev/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PopMash Games — popcorn mascot logo, Pop in. Play free.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PopMash Games — Pop in. Play free.">
+<meta name="twitter:description" content="Free browser games, no download: Crib Clash, LuminaChess and Just Sudoku.">
+<meta name="twitter:image" content="https://popmash.pages.dev/og-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0c28;--cyan:#00dcff;--violet:#a06bff;--pink:#ff2d96;--gold:#ffd23c;--text:#f2f5ff;--muted:#aab6e8}
+body{font-family:'Rajdhani',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;background-image:radial-gradient(900px 500px at 50% -10%,rgba(160,107,255,.35),transparent 60%),radial-gradient(700px 400px at 90% 110%,rgba(255,45,150,.25),transparent 60%),radial-gradient(600px 400px at 5% 100%,rgba(0,220,255,.22),transparent 60%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(0,220,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,220,255,.12) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 40px;position:relative}
+header{text-align:center;padding:10px 0 6px}
+.logo{width:min(230px,58vw);border-radius:28%;box-shadow:0 0 0 3px rgba(0,220,255,.55),0 0 44px rgba(255,45,150,.55),0 18px 40px rgba(0,0,0,.55);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(38px,9vw,68px);letter-spacing:2px;margin-top:18px;line-height:1.05;background:linear-gradient(92deg,var(--cyan),#fff 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(0,220,255,.35))}
+.tag{font-size:clamp(21px,5vw,30px);font-weight:700;color:var(--gold);letter-spacing:1px;margin-top:6px;text-shadow:0 0 16px rgba(255,210,60,.45)}
+.sub{color:var(--muted);font-size:18px;font-weight:600;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:34px}
+.card{display:block;text-decoration:none;color:var(--text);border-radius:22px;padding:22px 20px 20px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);transition:transform .18s ease}
+.card:hover,.card:active{transform:translateY(-5px) scale(1.015)}
+.card img{width:96px;height:96px;border-radius:22px;display:block}
+.card h2{font-family:'Orbitron',sans-serif;font-size:24px;letter-spacing:1px;margin:14px 0 6px}
+.card p{color:var(--muted);font-size:17px;font-weight:600;line-height:1.35;min-height:69px}
+.play{display:inline-block;margin-top:14px;font-weight:700;font-size:18px;padding:10px 22px;border-radius:999px;color:#0a0c28}
+.c-crib{box-shadow:0 0 0 1px rgba(0,220,255,.35),0 14px 34px rgba(0,0,0,.45)} .c-crib h2{color:var(--cyan)} .c-crib .play{background:var(--cyan);box-shadow:0 0 22px rgba(0,220,255,.55)}
+.c-chess{box-shadow:0 0 0 1px rgba(160,107,255,.4),0 14px 34px rgba(0,0,0,.45)} .c-chess h2{color:var(--violet)} .c-chess .play{background:var(--violet);box-shadow:0 0 22px rgba(160,107,255,.55)}
+.c-sudoku{box-shadow:0 0 0 1px rgba(255,45,150,.4),0 14px 34px rgba(0,0,0,.45)} .c-sudoku h2{color:var(--pink)} .c-sudoku .play{background:var(--pink);box-shadow:0 0 22px rgba(255,45,150,.55)}
+.soon{margin-top:30px;text-align:center;color:var(--muted);font-size:18px;font-weight:600}
+.soon b{color:var(--gold)}
+footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img class="logo" src="logo-1080.png" alt="PopMash Games popcorn mascot logo">
+<h1>POPMASH<br>GAMES</h1>
+<div class="tag">🍿 Pop in. Play free.</div>
+<div class="sub">Free browser games — no download, no sign-up. Play a friend with a link, or jump in solo.</div>
+</header>
+<main class="grid">
+<a class="card c-crib" href="https://cribclash.pages.dev/?src=popmash-hub">
+<img src="crib-clash.png" alt="Crib Clash icon"><h2>CRIB CLASH</h2>
+<p>Cribbage with friends — 2, 3, or 4-player partners, in-game chat and calm music. Race to 121!</p>
+<span class="play">▶ Play free</span></a>
+<a class="card c-chess" href="https://luminachess.pages.dev/?src=popmash-hub">
+<img src="luminachess.png" alt="LuminaChess icon"><h2>LUMINACHESS</h2>
+<p>Learn chess the glowing way — lessons, puzzles, openings, and Play a Friend rooms.</p>
+<span class="play">▶ Play free</span></a>
+<a class="card c-sudoku" href="https://justsudoku.pages.dev/?src=popmash-hub">
+<img src="just-sudoku.png" alt="Just Sudoku icon"><h2>JUST SUDOKU</h2>
+<p>Daily puzzle, streaks, and Race a Friend — same puzzle, fastest brain wins.</p>
+<span class="play">▶ Play free</span></a>
+</main>
+<div class="soon">🎮 More games popping soon — <b>follow @popmashgames</b> so you don't miss the next drop.</div>
+<footer>PopMash Games · Free to play in your browser<br><span id="footVer">v1.0.0</span></footer>
+</div>
+<script>
+var APP_VERSION='v1.0.0';
+(function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
+(function(){
+ try{
+  var q=new URLSearchParams(location.search);
+  var src=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);
+  if(!src)return;
+  try{if(!localStorage.getItem('popmash_src_first_touch'))localStorage.setItem('popmash_src_first_touch',JSON.stringify({src:src,ts:Date.now()}));}catch(e){}
+  var path='/src/popmash-hub/'+src,tries=0;
+  (function send(){
+    if(window.goatcounter&&typeof window.goatcounter.count==='function'){window.goatcounter.count({path:path,title:'Source tag'});return;}
+    if(++tries<40)setTimeout(send,250);
+  })();
+  q.delete('src');q.delete('utm_source');
+  var qs=q.toString();
+  history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+ }catch(e){}
+})();
+</script>
+<script data-goatcounter="https://cribclash.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
