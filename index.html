@@ -141,10 +141,10 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <a class="fb" href="https://www.facebook.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.2v3h2.5v7h2.8z"/></svg>Facebook</a>
 <a class="ig" href="https://www.instagram.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
 </nav>
-PopMash Games · Free to play in your browser<br><span id="footVer">v1.0.10</span></footer>
+PopMash Games · Free to play in your browser<br><span id="footVer">v1.0.11</span></footer>
 </div>
 <script>
-var APP_VERSION='v1.0.10';
+var APP_VERSION='v1.0.11';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
@@ -152,7 +152,7 @@ var APP_VERSION='v1.0.10';
   var src=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);
   if(!src)return;
   try{if(!localStorage.getItem('popmash_src_first_touch'))localStorage.setItem('popmash_src_first_touch',JSON.stringify({src:src,ts:Date.now()}));}catch(e){}
-  var path='/src/popmash-hub/'+src,tries=0;
+  var path='/src/popmash/'+src,tries=0;
   (function send(){
     if(window.goatcounter&&typeof window.goatcounter.count==='function'){window.goatcounter.count({path:path,title:'Source tag'});return;}
     if(++tries<40)setTimeout(send,250);
@@ -163,6 +163,7 @@ var APP_VERSION='v1.0.10';
  }catch(e){}
 })();
 </script>
+<script>window.goatcounter={path:'/popmash/'};</script>
 <script data-goatcounter="https://cribclash.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="mascot-video.js"></script>
 <script>(function(){var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('video.mascot-top,video.mascot-foot').forEach(function(v){if(window.MASCOT3D_POSTER)v.poster=window.MASCOT3D_POSTER;if(rm){v.removeAttribute('autoplay');return;}if(window.MASCOT3D_SRC){v.src=window.MASCOT3D_SRC;var p=v.play();if(p&&p.catch)p.catch(function(){});}});})();</script>
