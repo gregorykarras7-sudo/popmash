@@ -151,16 +151,16 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <nav class="social" aria-label="Share, install and support">
 <button type="button" class="act-share" id="shareBtn">🔗 Share</button>
 <button type="button" class="act-install" id="installBtn">📲 Install</button>
-<a class="act-support" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Games%20v1.1.5%5D%20Support%20%26%20Feedback&body=App%3A%20PopMash%20Games%20v1.1.5%0A%0A">💬 Support &amp; Feedback</a>
+<a class="act-support" href="mailto:gregorykarras7@gmail.com?subject=%5BPopMash%20Games%20v1.1.6%5D%20Support%20%26%20Feedback&body=App%3A%20PopMash%20Games%20v1.1.6%0A%0A">💬 Support &amp; Feedback</a>
 </nav>
 <nav class="social" aria-label="PopMash Games on social media">
 <a class="fb" href="https://www.facebook.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.2v3h2.5v7h2.8z"/></svg>Facebook</a>
 <a class="ig" href="https://www.instagram.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
 </nav>
-PopMash Games · Free to play in your browser<br><span id="footVer">v1.1.5</span></footer>
+PopMash Games · Free to play in your browser<br><span id="footVer">v1.1.6</span></footer>
 </div>
 <script>
-var APP_VERSION='v1.1.5';
+var APP_VERSION='v1.1.6';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
@@ -202,18 +202,18 @@ function show(n){
    setTimeout(function(){load(G[(i+1)%G.length][0]).catch(function(){});},1500);
  }).catch(function(){});
 }
-function auto(){clearInterval(timer);if(!rm)timer=setInterval(function(){if(!document.hidden)show(i+1);},10000);}
+function auto(){clearInterval(timer);if(!rm)timer=setInterval(function(){if(!document.hidden)show(i+1);},2*60*60*1000);}
 function next(){show(i+1);auto();}
 vids.forEach(function(v){v.addEventListener('click',next);v.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();next();}});});
 show(0);auto();
 })();
 </script>
 
-<!-- PopMash background music: generative WebAudio, no files. Tap 🎵 to cycle tracks / Off. Starts only after a user tap; choice saved. -->
+<!-- PopMash background music: generative WebAudio, no files. Default ON (track 1) unless saved Off/track; starts after first tap per browser rules. Tap 🎵 to cycle tracks / Off; choice saved. -->
 <script>
 (function(){
 'use strict';
-var CFG={"key": "popmash_music_track_v1", "defaultIdx": -1, "tracks": [{"name": "Popcorn Pop", "icon": "🍿", "type": "pop", "interval": 300, "chords": [[261.63, 329.63, 392.0, 523.25], [349.23, 440.0, 523.25, 698.46], [392.0, 493.88, 587.33, 783.99], [440.0, 523.25, 659.25, 880.0]]}, {"name": "Cabin Guitar", "icon": "🎸", "type": "pluck", "interval": 410, "chords": [[196.0, 246.94, 293.66, 392.0], [261.63, 329.63, 392.0, 523.25], [164.81, 246.94, 329.63, 392.0], [146.83, 220.0, 293.66, 369.99]]}, {"name": "Calm Piano", "icon": "🎹", "type": "piano", "interval": 460, "chords": [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [196.0, 246.94, 293.66, 329.63]]}]};
+var CFG={"key": "popmash_music_track_v1", "defaultIdx": 0, "tracks": [{"name": "Popcorn Pop", "icon": "🍿", "type": "pop", "interval": 300, "chords": [[261.63, 329.63, 392.0, 523.25], [349.23, 440.0, 523.25, 698.46], [392.0, 493.88, 587.33, 783.99], [440.0, 523.25, 659.25, 880.0]]}, {"name": "Cabin Guitar", "icon": "🎸", "type": "pluck", "interval": 410, "chords": [[196.0, 246.94, 293.66, 392.0], [261.63, 329.63, 392.0, 523.25], [164.81, 246.94, 329.63, 392.0], [146.83, 220.0, 293.66, 369.99]]}, {"name": "Calm Piano", "icon": "🎹", "type": "piano", "interval": 460, "chords": [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [196.0, 246.94, 293.66, 329.63]]}]};
 var tracks=CFG.tracks, key=CFG.key;
 var idx=CFG.defaultIdx;
 try{var saved=localStorage.getItem(key);
