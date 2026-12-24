@@ -26,10 +26,10 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0a0c28;--cyan:#00dcff;--violet:#a06bff;--pink:#ff2d96;--gold:#ffd23c;--text:#f2f5ff;--muted:#aab6e8}
-body{font-family:'Rajdhani',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;background-image:linear-gradient(180deg,rgba(10,12,40,.18) 0,rgba(10,12,40,.55) 340px,var(--bg) 620px),url('banner.svg'),radial-gradient(900px 500px at 50% -10%,rgba(160,107,255,.35),transparent 60%),radial-gradient(700px 400px at 90% 110%,rgba(255,45,150,.25),transparent 60%),radial-gradient(600px 400px at 5% 100%,rgba(0,220,255,.22),transparent 60%);background-size:100% 640px,min(1600px,190vw) auto,auto,auto,auto;background-position:center top,center top,center,center,center;background-repeat:no-repeat}
+body{font-family:'Rajdhani',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;background-image:linear-gradient(180deg,rgba(10,12,40,.18) 0,rgba(10,12,40,.45) 430px,var(--bg) 780px),url('banner.svg'),radial-gradient(900px 500px at 50% -10%,rgba(160,107,255,.35),transparent 60%),radial-gradient(700px 400px at 90% 110%,rgba(255,45,150,.25),transparent 60%),radial-gradient(600px 400px at 5% 100%,rgba(0,220,255,.22),transparent 60%);background-size:100% 800px,min(1600px,190vw) auto,auto,auto,auto;background-position:center top,center top,center,center,center;background-repeat:no-repeat}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(rgba(0,220,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,220,255,.12) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
 .wrap{max-width:980px;margin:0 auto;padding:28px 18px 40px;position:relative}
-header{text-align:center;padding:10px 0 6px;min-height:clamp(230px,44vw,470px);display:flex;flex-direction:column;justify-content:flex-end}
+header{text-align:center;padding:10px 0 6px;min-height:clamp(310px,60vw,570px);display:flex;flex-direction:column;justify-content:flex-end}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .logo{width:min(230px,58vw);border-radius:28%;box-shadow:0 0 0 3px rgba(0,220,255,.55),0 0 44px rgba(255,45,150,.55),0 18px 40px rgba(0,0,0,.55);animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
@@ -72,10 +72,10 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <span class="play">▶ Play free</span></a>
 </main>
 <div class="soon">🎮 More games popping soon — <b>follow @popmashgames</b> so you don't miss the next drop.</div>
-<footer>PopMash Games · Free to play in your browser<br><span id="footVer">v1.0.2</span></footer>
+<footer>PopMash Games · Free to play in your browser<br><span id="footVer">v1.0.3</span></footer>
 </div>
 <script>
-var APP_VERSION='v1.0.2';
+var APP_VERSION='v1.0.3';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
