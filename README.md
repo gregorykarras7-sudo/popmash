@@ -1,5 +1,7 @@
-# PopMash Games 🍿 v1.3.6
+# PopMash Games 🍿 v1.3.7
 
+
+**v1.3.7:** 🏆 Community Leaderboard button beside every game logo on the hub — opens that game's saved rankings (👑 #1, 🏆 everyone else, username only), cached on-device and refreshed live from the same community board the games publish to.
 
 **v1.3.6:** All hub card logos bigger — 96px → 132px; Snake/Crazy 8s inset padding removed, Kernal Pop/Krossword thumbnails cropped tighter so the art fills the frame.
 
