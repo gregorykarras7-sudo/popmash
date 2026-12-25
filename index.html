@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PopMash Games — Pop in. Play free.</title>
-<meta name="description" content="Free browser games, no download: card games, board games, arcade games and daily puzzles — Crib Clash, Kernal Euker, Kernal Crazy 8s, LuminaChess, Kernal Konnect 4, PopMash Battleship, Kernal Snake, Kernal Krossword, Just Sudoku and Kernal Mines Sweeper. Play a friend with a link or jump in solo.">
+<meta name="description" content="Free browser games, no download: card games, board games, arcade games and daily puzzles — Crib Clash, Kernal Euker, Kernal Crazy 8s, LuminaChess, Kernal Konnect 4, PopMash Battleship, Kernal Snake, Kernal Pop, Kernal Blaster, Kernal Krossword, Just Sudoku and Kernal Mines Sweeper. Play a friend with a link or jump in solo.">
 <meta name="theme-color" content="#0a0c28">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:title" content="PopMash Games — Pop in. Play free.">
-<meta property="og:description" content="Free browser games, no download: card games, board games, arcade games and daily puzzles — Crib Clash, Kernal Euker, Kernal Crazy 8s, LuminaChess, Kernal Konnect 4, PopMash Battleship, Kernal Snake, Kernal Krossword, Just Sudoku and Kernal Mines Sweeper. Play a friend with a link or jump in solo.">
+<meta property="og:description" content="Free browser games, no download: card games, board games, arcade games and daily puzzles — Crib Clash, Kernal Euker, Kernal Crazy 8s, LuminaChess, Kernal Konnect 4, PopMash Battleship, Kernal Snake, Kernal Pop, Kernal Blaster, Kernal Krossword, Just Sudoku and Kernal Mines Sweeper. Play a friend with a link or jump in solo.">
 <meta property="og:url" content="https://popmash.pages.dev/">
 <meta property="og:image" content="https://popmash.pages.dev/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -103,6 +103,9 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 @keyframes mascotWave{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(4deg)}}
 .mascot-foot{cursor:pointer;display:block;width:118px;height:118px;margin:6px auto 4px;border-radius:50%;object-fit:cover;background:#0a0c28;box-shadow:0 0 0 3px rgba(255,45,150,.45),0 14px 34px rgba(0,0,0,.5)}
 @keyframes mascotBounce{0%,100%{transform:translateY(10px) scale(1,.94)}35%{transform:translateY(-14px) rotate(-2deg) scale(1,1.02)}55%{transform:translateY(0) rotate(2deg)}70%{transform:translateY(-7px)}}
+.share-top{position:absolute;top:14px;left:10px;z-index:3;display:inline-flex;align-items:center;gap:7px;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;padding:10px 18px;border-radius:999px;color:var(--gold);background:rgba(10,12,40,.72);border:1px solid rgba(255,210,60,.55);box-shadow:0 0 0 1px rgba(255,210,60,.3),0 10px 26px rgba(0,0,0,.45);cursor:pointer;transition:transform .18s ease}
+.share-top:hover,.share-top:active{transform:translateY(-2px) scale(1.04)}
+@media (max-width:640px){.share-top{top:10px;left:6px;font-size:13px;padding:9px 15px}}
 @media (max-width:640px){.mascot-top{width:50px;height:50px;top:10px;right:6px}}
 @media (prefers-reduced-motion:reduce){.star,.mascot-top,.mascot-foot{animation:none}}
 .wrap{z-index:2}
@@ -112,6 +115,7 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <body>
 <div class="stars" aria-hidden="true"><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span><span class="star"></span></div>
 <div class="wrap">
+<button type="button" class="share-top" id="shareBtnTop" aria-label="Share PopMash Games">🔗 Share</button>
 <video class="mascot-top" poster="icon-192.png" width="62" height="62" autoplay muted loop playsinline preload="metadata" title="Tap me!" role="button" tabindex="0" aria-label="PopMash mascot — tap to change gesture"></video>
 <header>
 <h1 class="sr-only">PopMash Games — Pop in. Play free.</h1>
@@ -122,64 +126,68 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <div class="cat-head"><h2>🃏 CARD GAMES</h2></div>
 <div class="grid">
 <article class="card c-crib">
-<div class="card-top"><a class="card-logo" href="https://cribclash.pages.dev/?src=popmash-hub" aria-label="Play Crib Clash"><img src="crib-clash.png" alt="Crib Clash icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="cribclash" data-lb-title="Crib Clash" aria-label="Crib Clash community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>CRIB CLASH</h3>
+<div class="card-top"><a class="card-logo" href="https://cribclash.pages.dev/?src=popmash-hub" aria-label="Play Crib Clash" target="_blank" rel="noopener"><img src="crib-clash.png" alt="Crib Clash icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="cribclash" data-lb-title="Crib Clash" aria-label="Crib Clash community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>CRIB CLASH</h3>
 <p>Cribbage with friends — 2, 3, or 4-player partners, in-game chat and calm music. Race to 121!</p>
-<a class="play" href="https://cribclash.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://cribclash.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 <article class="card c-crib">
-<div class="card-top"><a class="card-logo" href="https://kernaleuker.pages.dev/?src=popmash-hub" aria-label="Play Kernal Euker"><img src="kernal-euker.svg" alt="Kernal Euker icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="euker" data-lb-title="Kernal Euker" aria-label="Kernal Euker community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL EUKER</h3>
+<div class="card-top"><a class="card-logo" href="https://kernaleuker.pages.dev/?src=popmash-hub" aria-label="Play Kernal Euker" target="_blank" rel="noopener"><img src="kernal-euker.svg" alt="Kernal Euker icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="euker" data-lb-title="Kernal Euker" aria-label="Kernal Euker community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL EUKER</h3>
 <p>Ontario euchre with partners — bowers, loners and stick-the-dealer. Friends or bots fill the table.</p>
-<a class="play" href="https://kernaleuker.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://kernaleuker.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 <article class="card c-sudoku">
-<div class="card-top"><a class="card-logo" href="https://popmashcrazy8s.pages.dev/?src=popmash" aria-label="Play Kernal Crazy 8s"><img src="kernal-crazy8s.svg?v=1.3.6" alt="Kernal Crazy 8s icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="crazy8s" data-lb-title="Kernal Crazy 8s" aria-label="Kernal Crazy 8s community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL<br><span style="white-space:nowrap">CRAZY 8S</span></h3>
+<div class="card-top"><a class="card-logo" href="https://popmashcrazy8s.pages.dev/?src=popmash" aria-label="Play Kernal Crazy 8s" target="_blank" rel="noopener"><img src="kernal-crazy8s.svg?v=1.3.6" alt="Kernal Crazy 8s icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="crazy8s" data-lb-title="Kernal Crazy 8s" aria-label="Kernal Crazy 8s community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL<br><span style="white-space:nowrap">CRAZY 8S</span></h3>
 <p>Match suit or rank, drop a wild 8, empty your hand! Classic + Countdown, 2–5 players vs computers or friends.</p>
-<a class="play" href="https://popmashcrazy8s.pages.dev/?src=popmash">▶ Play free</a></article>
+<a class="play" href="https://popmashcrazy8s.pages.dev/?src=popmash" target="_blank" rel="noopener">▶ Play free</a></article>
 </div>
 </section>
 <section class="cat cat-board" aria-label="BOARD GAMES">
 <div class="cat-head"><h2>♟️ BOARD GAMES</h2></div>
 <div class="grid">
 <article class="card c-chess">
-<div class="card-top"><a class="card-logo" href="https://luminachess.pages.dev/?src=popmash-hub" aria-label="Play LuminaChess"><img src="luminachess.png" alt="LuminaChess icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="luminachess" data-lb-title="LuminaChess" aria-label="LuminaChess community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>LUMINACHESS</h3>
+<div class="card-top"><a class="card-logo" href="https://luminachess.pages.dev/?src=popmash-hub" aria-label="Play LuminaChess" target="_blank" rel="noopener"><img src="luminachess.png" alt="LuminaChess icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="luminachess" data-lb-title="LuminaChess" aria-label="LuminaChess community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>LUMINACHESS</h3>
 <p>Learn chess the glowing way — lessons, puzzles, openings, and Play a Friend rooms.</p>
-<a class="play" href="https://luminachess.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://luminachess.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 <article class="card c-sudoku">
-<div class="card-top"><a class="card-logo" href="https://kernalkonnect4.pages.dev/?src=popmash-hub" aria-label="Play Kernal Konnect 4"><img src="kernal-konnect-4.svg" alt="Kernal Konnect 4 icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="konnect4" data-lb-title="Kernal Konnect 4" aria-label="Kernal Konnect 4 community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL<br><span style="white-space:nowrap">KONNECT 4</span></h3>
+<div class="card-top"><a class="card-logo" href="https://kernalkonnect4.pages.dev/?src=popmash-hub" aria-label="Play Kernal Konnect 4" target="_blank" rel="noopener"><img src="kernal-konnect-4.svg" alt="Kernal Konnect 4 icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="konnect4" data-lb-title="Kernal Konnect 4" aria-label="Kernal Konnect 4 community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL<br><span style="white-space:nowrap">KONNECT 4</span></h3>
 <p>Drop popcorn and candy, line up four in a row. Vs computer, pass-and-play, or a friend.</p>
-<a class="play" href="https://kernalkonnect4.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://kernalkonnect4.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 <article class="card c-crib">
-<div class="card-top"><a class="card-logo" href="https://popmashbattleship.pages.dev/?src=popmash-hub" aria-label="Play PopMash Battleship"><img class="wide" src="popmash-battleship.svg?v=1.3.5" alt="PopMash Battleship icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="battleship" data-lb-title="PopMash Battleship" aria-label="PopMash Battleship community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>POPMASH BATTLESHIP</h3>
+<div class="card-top"><a class="card-logo" href="https://popmashbattleship.pages.dev/?src=popmash-hub" aria-label="Play PopMash Battleship" target="_blank" rel="noopener"><img class="wide" src="popmash-battleship.svg?v=1.3.5" alt="PopMash Battleship icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="battleship" data-lb-title="PopMash Battleship" aria-label="PopMash Battleship community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>POPMASH BATTLESHIP</h3>
 <p>Popcorn fleet vs candy fleet — hide your ships and sink theirs. Vs computer or a friend.</p>
-<a class="play" href="https://popmashbattleship.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://popmashbattleship.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 </div>
 </section>
 <section class="cat cat-arcade" aria-label="ARCADE GAMES">
 <div class="cat-head"><h2>🕹️ ARCADE GAMES</h2></div>
 <div class="grid">
 <article class="card c-crib">
-<div class="card-top"><a class="card-logo" href="https://kernalsnake.pages.dev/?src=popmash" aria-label="Play Kernal Snake"><img src="kernal-snake.svg?v=1.3.6" alt="Kernal Snake icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="snake" data-lb-title="Kernal Snake" aria-label="Kernal Snake community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL SNAKE</h3>
+<div class="card-top"><a class="card-logo" href="https://kernalsnake.pages.dev/?src=popmash" aria-label="Play Kernal Snake" target="_blank" rel="noopener"><img src="kernal-snake.svg?v=1.3.6" alt="Kernal Snake icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="snake" data-lb-title="Kernal Snake" aria-label="Kernal Snake community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL SNAKE</h3>
 <p>Guide the snake, eat the popped kernals, dodge the raw corn — beat Easy, Medium and Hard to unlock Extreme!</p>
-<a class="play" href="https://kernalsnake.pages.dev/?src=popmash">▶ Play free</a></article>
+<a class="play" href="https://kernalsnake.pages.dev/?src=popmash" target="_blank" rel="noopener">▶ Play free</a></article>
 <article class="card c-sudoku">
-<div class="card-top"><a class="card-logo" href="https://kernalpop.pages.dev/?src=popmash" aria-label="Play Kernal Pop"><img src="kernal-pop.svg?v=1.3.6" alt="Kernal Pop icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="kernalpop" data-lb-title="Kernal Pop" aria-label="Kernal Pop community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL POP</h3>
+<div class="card-top"><a class="card-logo" href="https://kernalpop.pages.dev/?src=popmash" aria-label="Play Kernal Pop" target="_blank" rel="noopener"><img src="kernal-pop.svg?v=1.3.6" alt="Kernal Pop icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="kernalpop" data-lb-title="Kernal Pop" aria-label="Kernal Pop community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL POP</h3>
 <p>Tap to pop the popcorn, dodge falling corn cobs and stalks, reach the butter! 2 Player Race + Endless to unlock.</p>
-<a class="play" href="https://kernalpop.pages.dev/?src=popmash">▶ Play free</a></article>
+<a class="play" href="https://kernalpop.pages.dev/?src=popmash" target="_blank" rel="noopener">▶ Play free</a></article>
+<article class="card c-chess">
+<div class="card-top"><a class="card-logo" href="https://kernalblaster.pages.dev/?src=popmash" aria-label="Play Kernal Blaster" target="_blank" rel="noopener"><img src="kernal-blaster.svg?v=1.3.9" alt="Kernal Blaster icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="kernalblaster" data-lb-title="Kernal Blaster" aria-label="Kernal Blaster community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL<br><span style="white-space:nowrap">BLASTER</span></h3>
+<p>Popcorn aliens dive right at you — blast them with your butter blaster, rescue captured ships, face the Mega Boss!</p>
+<a class="play" href="https://kernalblaster.pages.dev/?src=popmash" target="_blank" rel="noopener">▶ Play free</a></article>
 </div>
 </section>
 <section class="cat cat-puzzles" aria-label="DAILY PUZZLES">
 <div class="cat-head"><h2>🧩 DAILY PUZZLES</h2></div>
 <div class="grid">
 <article class="card c-chess">
-<div class="card-top"><a class="card-logo" href="https://kernalkrossword.pages.dev/?src=popmash-hub" aria-label="Play Kernal Krossword"><img src="kernal-krossword.svg?v=1.3.6" alt="Kernal Krossword icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="krossword" data-lb-title="Kernal Krossword" aria-label="Kernal Krossword community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL KROSSWORD</h3>
+<div class="card-top"><a class="card-logo" href="https://kernalkrossword.pages.dev/?src=popmash-hub" aria-label="Play Kernal Krossword" target="_blank" rel="noopener"><img src="kernal-krossword.svg?v=1.3.6" alt="Kernal Krossword icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="krossword" data-lb-title="Kernal Krossword" aria-label="Kernal Krossword community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL KROSSWORD</h3>
 <p>A fresh daily crossword mini — clues, streaks, timer and shareable results.</p>
-<a class="play" href="https://kernalkrossword.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://kernalkrossword.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 <article class="card c-sudoku">
-<div class="card-top"><a class="card-logo" href="https://justsudoku.pages.dev/?src=popmash-hub" aria-label="Play Just Sudoku"><img src="just-sudoku.png" alt="Just Sudoku icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="justsudoku" data-lb-title="Just Sudoku" aria-label="Just Sudoku community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>JUST SUDOKU</h3>
+<div class="card-top"><a class="card-logo" href="https://justsudoku.pages.dev/?src=popmash-hub" aria-label="Play Just Sudoku" target="_blank" rel="noopener"><img src="just-sudoku.png" alt="Just Sudoku icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="justsudoku" data-lb-title="Just Sudoku" aria-label="Just Sudoku community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>JUST SUDOKU</h3>
 <p>Daily puzzle, streaks, and Race a Friend — same puzzle, fastest brain wins.</p>
-<a class="play" href="https://justsudoku.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://justsudoku.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 <article class="card c-crib">
-<div class="card-top"><a class="card-logo" href="https://kernalminessweeper.pages.dev/?src=popmash-hub" aria-label="Play Kernal Mines Sweeper"><img src="kernal-mines-sweeper.svg?v=1.2.7" alt="Kernal Mines Sweeper icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="minesweeper" data-lb-title="Kernal Mines Sweeper" aria-label="Kernal Mines Sweeper community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL MINES SWEEPER</h3>
+<div class="card-top"><a class="card-logo" href="https://kernalminessweeper.pages.dev/?src=popmash-hub" aria-label="Play Kernal Mines Sweeper" target="_blank" rel="noopener"><img src="kernal-mines-sweeper.svg?v=1.2.7" alt="Kernal Mines Sweeper icon" loading="lazy"></a><button type="button" class="lb-btn" data-lb="minesweeper" data-lb-title="Kernal Mines Sweeper" aria-label="Kernal Mines Sweeper community leaderboard rankings"><span class="lb-trophy" aria-hidden="true">🏆</span>Leaderboard</button></div><h3>KERNAL MINES SWEEPER</h3>
 <p>Pop the safe kernels, flag the burnt ones. Three difficulties plus a daily board.</p>
-<a class="play" href="https://kernalminessweeper.pages.dev/?src=popmash-hub">▶ Play free</a></article>
+<a class="play" href="https://kernalminessweeper.pages.dev/?src=popmash-hub" target="_blank" rel="noopener">▶ Play free</a></article>
 </div>
 </section>
 </main>
@@ -208,11 +216,11 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <a class="fb" href="https://www.facebook.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.2v3h2.5v7h2.8z"/></svg>Facebook</a>
 <a class="ig" href="https://www.instagram.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
 </nav>
-PopMash Games · Free to play in your browser<br><span id="footVer">v1.3.8</span></footer>
+PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.0</span></footer>
 </div>
 <section class="disclaimer" aria-label="PopMash Games disclaimer"><strong>Disclaimer:</strong> PopMash Games is provided for entertainment only, “as is” and “as available,” without warranties of any kind. Games, scores, rankings, chat and other player content may be interrupted, inaccurate, changed or removed at any time. No real-money gambling, cash prizes or items of monetary value are offered; virtual scores and rankings have no cash value. Donations are voluntary and do not purchase goods, services, prizes or advantages. You are responsible for your conduct and anything you submit — please be respectful and do not share personal, financial or account information. Children should play with a parent or guardian’s permission and supervision. To the fullest extent permitted by law, PopMash Games is not responsible for losses or damages arising from use of, or inability to use, the games, or from third-party websites, services or content linked from here. All third-party names, logos and trademarks belong to their respective owners; no affiliation or endorsement is implied. By playing, you agree to use PopMash Games lawfully and at your own risk.</section>
 <script>
-var APP_VERSION='v1.3.8';
+var APP_VERSION='v1.4.0';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
@@ -394,6 +402,16 @@ paint();
 <script>
 (function(){
  var shareUrl='https://popmash.pages.dev/?src=share';
+ /* Installed PopMash opens on the main screen: game links open separately
+    (target=_blank) so this window never leaves the hub, and a resumed
+    standalone window returns to the top instead of the last spot. */
+ try{
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(standalone){
+   if('scrollRestoration' in history)history.scrollRestoration='manual';
+   window.addEventListener('pageshow',function(){window.scrollTo(0,0);});
+  }
+ }catch(e){}
  var shareText='PopMash Games — Pop in. Play free. Free browser games, no download.';
  function toast(m){var d=document.createElement('div');d.textContent=m;d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#0a0c28;font-weight:800;padding:12px 18px;border-radius:999px;z-index:99;max-width:92vw;text-align:center;font-family:Rajdhani,system-ui,sans-serif';document.body.appendChild(d);setTimeout(function(){d.remove();},3200);}
  function copyLink(){
@@ -402,11 +420,10 @@ paint();
   function fallback(){var ta=document.createElement('textarea');ta.value=full;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');done();}catch(e){toast(shareUrl);}document.body.removeChild(ta);}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(full).then(done).catch(fallback);else fallback();
  }
- var sb=document.getElementById('shareBtn');
- if(sb)sb.addEventListener('click',function(){
+ document.querySelectorAll('#shareBtn,#shareBtnTop').forEach(function(sb){sb.addEventListener('click',function(){
   if(navigator.share)navigator.share({title:'PopMash Games — Pop in. Play free.',text:shareText,url:shareUrl}).catch(function(err){if(err&&err.name==='AbortError')return;copyLink();});
   else copyLink();
- });
+ });});
  var deferredInstall=null;
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
  var ib=document.getElementById('installBtn');
@@ -512,7 +529,7 @@ document.addEventListener("keydown",function(e){
  if(e.key==="Escape"&&overlay.classList.contains("open"))close()});
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.3.8 -->
+<!-- PopMash Support & Suggest popup v1.4.0 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -540,7 +557,7 @@ document.addEventListener("keydown",function(e){
 </div>
 <script>
 (function(){
- var APP='PopMash Games', VER='v1.3.8', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Games', VER='v1.4.0', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

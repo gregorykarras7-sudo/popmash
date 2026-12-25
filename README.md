@@ -1,4 +1,8 @@
-# PopMash Games 🍿 v1.3.8
+# PopMash Games 🍿 v1.4.0
+
+**v1.4.0:** 🔗 Share button at the top of the hub (top-left, opposite the mascot; footer Share stays). Game links open in their own tab/window so the installed PopMash app stays on the main screen — reopening it from the home screen lands on the hub top instead of resuming the last game; explicit manifest scope.
+
+**v1.3.9:** 🚀 Kernal Blaster card added to Arcade Games (12th game) with 🏆 Leaderboard button.
 
 
 **v1.3.8:** Fine-print disclaimer stretched across the bottom of the hub — entertainment-only/as-is terms, no gambling or cash prizes, player conduct and child-supervision notes, third-party/trademark notice, and voluntary-donation wording.
