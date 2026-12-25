@@ -230,7 +230,7 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <a class="fb" href="https://www.facebook.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.2v3h2.5v7h2.8z"/></svg>Facebook</a>
 <a class="ig" href="https://www.instagram.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
 </nav>
-PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.3</span></footer>
+PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.4</span></footer>
 </div>
 <section class="disclaimer" aria-label="PopMash Games disclaimer"><strong>Disclaimer:</strong> PopMash Games is provided for entertainment only, “as is” and “as available,” without warranties of any kind. Games, scores, rankings, chat and other player content may be interrupted, inaccurate, changed or removed at any time. No real-money gambling, cash prizes or items of monetary value are offered; virtual scores and rankings have no cash value. Donations are voluntary and do not purchase goods, services, prizes or advantages. You are responsible for your conduct and anything you submit — please be respectful and do not share personal, financial or account information. Children should play with a parent or guardian’s permission and supervision. To the fullest extent permitted by law, PopMash Games is not responsible for losses or damages arising from use of, or inability to use, the games, or from third-party websites, services or content linked from here. All third-party names, logos and trademarks belong to their respective owners; no affiliation or endorsement is implied. By playing, you agree to use PopMash Games lawfully and at your own risk.</section>
 <script>
@@ -255,7 +255,7 @@ PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.3</span
 })();
 </script>
 <script>
-var APP_VERSION='v1.4.3';
+var APP_VERSION='v1.4.4';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
@@ -500,7 +500,9 @@ function cleanName(n){n=String(n||"").replace(/[<>&"']/g,"").replace(/\s+/g," ")
  var low=n.toLowerCase();for(var i=0;i<BAD.length;i++)if(low.indexOf(BAD[i])>=0)return"";return n}
 function validEntry(e){return e&&typeof e==="object"&&cleanName(e.name).length>=2&&
  isFinite(e.wins)&&e.wins>=0&&e.wins<=100000&&isFinite(e.points)&&e.points>=0&&e.points<=1000000&&
- e.points<=((e.games|0)+10)*1000&&(!("best" in e)||(isFinite(e.best)&&e.best>=0&&e.best<=10000000))&&isFinite(e.updated)&&e.updated<Date.now()+864e5&&e.updated>Date.now()-180*864e5}
+ e.points<=((e.games|0)+10)*1000&&(!("best" in e)||(isFinite(e.best)&&e.best>=0&&e.best<=10000000))&&(!("elo" in e)||(isFinite(e.elo)&&e.elo>=100&&e.elo<=3500))&&isFinite(e.updated)&&e.updated<Date.now()+864e5&&e.updated>Date.now()-180*864e5}
+function fmtTime(s){s=Math.max(0,Math.round(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+ return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function cacheKey(game){return "popmash_lb_cache_"+game}
 function loadCache(game){try{var c=JSON.parse(localStorage.getItem(cacheKey(game)));
@@ -514,7 +516,7 @@ function render(rows,note){
  var html=rows.map(function(r,i){
   return '<div class="lb-row'+(r.deviceId&&r.deviceId===me?" me":"")+'"><span>'+(i+1)+". "+
    esc(r.name)+(i===0?" 👑":" 🏆")+(r.deviceId&&r.deviceId===me?" (you)":"")+
-   '</span><span class="lb-score">'+(current.id==="streak"?"🔥 "+(r.wins|0)+" days · best "+(r.points|0):(r.wins|0)+" wins · "+(r.points|0)+" pts"+(r.best?" · 🏅 "+(+r.best).toLocaleString():""))+"</span></div>"}).join("");
+   '</span><span class="lb-score">'+(current.id==="streak"?"🔥 "+(r.wins|0)+" days · best "+(r.points|0):current.id==="luminachess"?"♟️ "+(r.elo||1000)+" Elo · "+(r.wins|0)+" wins":(r.wins|0)+" wins · "+(r.points|0)+" pts"+(r.best?" · 🏅 "+(current.id==="justsudoku"?fmtTime(r.best):(+r.best).toLocaleString()):""))+"</span></div>"}).join("");
  if(note)html+='<div class="lb-status">'+esc(note)+"</div>";
  listEl.innerHTML=html||'<div class="lb-status">'+esc(note||"No community scores yet — be the first!")+"</div>";
 }
@@ -528,7 +530,7 @@ function readBoard(game,cb){var found={},done=0,topic="popmash/lb/v1/"+game+"/";
   BROKERS.forEach(function(url){var finished=false;
    function fin(){if(finished)return;finished=true;if(++done===BROKERS.length){
      var arr=Object.keys(found).map(function(k){return found[k]});
-     arr.sort(function(a,b){return b.wins-a.wins||b.points-a.points||(b.best|0)-(a.best|0)});cb(arr.slice(0,20))}}
+     arr.sort(function(a,b){return game==="luminachess"?(((b.elo||1000)-(a.elo||1000))||b.wins-a.wins):b.wins-a.wins||b.points-a.points||(game==="justsudoku"?((a.best||1e9)-(b.best||1e9)):(b.best|0)-(a.best|0))});cb(arr.slice(0,20))}}
    try{var c=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:0});
     c.on("connect",function(){c.subscribe(topic+"+",function(){
       setTimeout(function(){try{c.end(true)}catch(e){}fin()},4200)})});
@@ -590,7 +592,7 @@ document.addEventListener("keydown",function(e){
  if(e.key==="Escape"&&overlay.classList.contains("open"))close()});
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.4.3 -->
+<!-- PopMash Support & Suggest popup v1.4.4 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -618,7 +620,7 @@ document.addEventListener("keydown",function(e){
 </div>
 <script>
 (function(){
- var APP='PopMash Games', VER='v1.4.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Games', VER='v1.4.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
