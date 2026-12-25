@@ -1,5 +1,7 @@
-# PopMash Games 🍿 v1.2.8
+# PopMash Games 🍿 v1.2.9
 
+
+**v1.2.9:** 💬 Support & Feedback + 💡 Suggest a Game popups fixed — real buttons (not mail links), direct tap handling, centred form that always shows; Send auto-emails popmashgames@gmail.com with thank-you.
 **v1.2.8:** 💬 Support & Feedback + 💡 Suggest a Game popups with fill-out fields; Send automatically emails popmashgames@gmail.com and shows a thank-you message (email/copy fallback if auto-send fails).
 
 **Pop in. Play free.**
