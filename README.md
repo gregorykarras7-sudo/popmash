@@ -1,4 +1,6 @@
-# PopMash Games 🍿 v1.3.0
+# PopMash Games 🍿 v1.3.1
+
+**v1.3.1:** 🃏🐍 Added Kernal Crazy 8s card (Card Games) and Kernal Snake card (new Arcade Games section), linking with ?src=popmash; thumbnails are inset SVG wrappers (kernal-crazy8s.svg / kernal-snake.svg) so the logos aren't cut off by the rounded corners. Meta descriptions updated.
 
 
 **v1.3.0:** ❤️ Donate button at the bottom — popmashgames@gmail.com, with a thank-you message: it helps keep these games free and supports local families in the developer's area.
@@ -12,6 +14,8 @@ Hub site for PopMash Games — free browser games, no download:
 - [Crib Clash](https://cribclash.pages.dev/?src=popmash-hub) — cribbage with friends
 - [LuminaChess](https://luminachess.pages.dev/?src=popmash-hub) — learn chess the glowing way
 - [Just Sudoku](https://justsudoku.pages.dev/?src=popmash-hub) — daily puzzle & Race a Friend
+- [Kernal Crazy 8s](https://popmashcrazy8s.pages.dev/?src=popmash) — Classic + Countdown card game
+- [Kernal Snake](https://kernalsnake.pages.dev/?src=popmash) — arcade snake, unlock Extreme
 
 Single static `index.html`, deployed via Cloudflare Pages (popmash.pages.dev).
 📧 Support/suggest email updated to popmashgames@gmail.com (v1.2.8).
