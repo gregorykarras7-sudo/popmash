@@ -1,5 +1,6 @@
-# PopMash Games 🍿 v1.4.2
+# PopMash Games 🍿 v1.4.3
 
+**v1.4.3:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
 **v1.4.2:** 🏆 Leaderboard fix — hub boards now check all 3 relays, accept the same entries the games publish (incl. 🏅 best score), wait longer for retained rankings, and fall back to a second CDN for the MQTT library.
 
 **v1.4.1:** 🔥 Daily streak bar under the tagline — visit each day to grow it, last-7-days dots, best streak saved on the device, with a 🏆 community streak leaderboard (username only, opt-in).

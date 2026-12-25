@@ -230,7 +230,7 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <a class="fb" href="https://www.facebook.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.2v3h2.5v7h2.8z"/></svg>Facebook</a>
 <a class="ig" href="https://www.instagram.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
 </nav>
-PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.2</span></footer>
+PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.3</span></footer>
 </div>
 <section class="disclaimer" aria-label="PopMash Games disclaimer"><strong>Disclaimer:</strong> PopMash Games is provided for entertainment only, “as is” and “as available,” without warranties of any kind. Games, scores, rankings, chat and other player content may be interrupted, inaccurate, changed or removed at any time. No real-money gambling, cash prizes or items of monetary value are offered; virtual scores and rankings have no cash value. Donations are voluntary and do not purchase goods, services, prizes or advantages. You are responsible for your conduct and anything you submit — please be respectful and do not share personal, financial or account information. Children should play with a parent or guardian’s permission and supervision. To the fullest extent permitted by law, PopMash Games is not responsible for losses or damages arising from use of, or inability to use, the games, or from third-party websites, services or content linked from here. All third-party names, logos and trademarks belong to their respective owners; no affiliation or endorsement is implied. By playing, you agree to use PopMash Games lawfully and at your own risk.</section>
 <script>
@@ -255,7 +255,7 @@ PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.2</span
 })();
 </script>
 <script>
-var APP_VERSION='v1.4.2';
+var APP_VERSION='v1.4.3';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
@@ -590,7 +590,7 @@ document.addEventListener("keydown",function(e){
  if(e.key==="Escape"&&overlay.classList.contains("open"))close()});
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.4.2 -->
+<!-- PopMash Support & Suggest popup v1.4.3 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -618,7 +618,7 @@ document.addEventListener("keydown",function(e){
 </div>
 <script>
 (function(){
- var APP='PopMash Games', VER='v1.4.2', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Games', VER='v1.4.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -697,6 +697,7 @@ document.addEventListener("keydown",function(e){
  function send(){
   var payload=build();if(!payload)return;
   lastPayload=payload;
+  try{var bp=JSON.parse(JSON.stringify(payload));bp._subject='[PopMash backup] '+payload._subject;fetch('https://formsubmit.co/ajax/'+BACKUP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(bp)}).catch(function(){});}catch(e){}
   var btn=document.getElementById('pmfSend'), st=document.getElementById('pmfStatus');
   btn.disabled=true;btn.textContent='Sending…';st.textContent='';
   document.getElementById('pmfFallback').classList.remove('show');
