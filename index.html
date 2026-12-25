@@ -515,7 +515,7 @@ function render(rows,note){
  var me=myDeviceId(current.id);
  var html=rows.map(function(r,i){
   return '<div class="lb-row'+(r.deviceId&&r.deviceId===me?" me":"")+'"><span>'+(i+1)+". "+
-   esc(r.name)+(i===0?" 👑":" 🏆")+(r.deviceId&&r.deviceId===me?" (you)":"")+
+   esc(r.name)+(i===0?" 👑":i===1?" 🥈":i===2?" 🥉":" 🏆")+(r.deviceId&&r.deviceId===me?" (you)":"")+
    '</span><span class="lb-score">'+(current.id==="streak"?"🔥 "+(r.wins|0)+" days · best "+(r.points|0):current.id==="luminachess"?"♟️ "+(r.elo||1000)+" Elo · "+(r.wins|0)+" wins":(r.wins|0)+" wins · "+(r.points|0)+" pts"+(r.best?" · 🏅 "+(current.id==="justsudoku"?fmtTime(r.best):(+r.best).toLocaleString()):""))+"</span></div>"}).join("");
  if(note)html+='<div class="lb-status">'+esc(note)+"</div>";
  listEl.innerHTML=html||'<div class="lb-status">'+esc(note||"No community scores yet — be the first!")+"</div>";

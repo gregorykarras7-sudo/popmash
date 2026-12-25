@@ -1,6 +1,6 @@
 # PopMash Games 🍿 v1.4.4
 
-**v1.4.4:** 🏅 Just Sudoku leaderboard rows now show each player's best solve time as a time (e.g. 🏅 3:42) instead of raw seconds; entries without a time still show as before. LuminaChess rows rank and show by ♟️ Elo.
+**v1.4.4:** 🏅 Just Sudoku leaderboard rows now show each player's best solve time as a time (e.g. 🏅 3:42) instead of raw seconds; entries without a time still show as before. LuminaChess rows rank and show by ♟️ Elo. Leaderboard medals: 👑 1st, 🥈 2nd, 🥉 3rd, 🏆 for the rest.
 **v1.4.3:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
 **v1.4.2:** 🏆 Leaderboard fix — hub boards now check all 3 relays, accept the same entries the games publish (incl. 🏅 best score), wait longer for retained rankings, and fall back to a second CDN for the MQTT library.
 
