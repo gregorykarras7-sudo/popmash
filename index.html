@@ -45,6 +45,7 @@ h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(38px,9vw,68
 .card{display:block;text-decoration:none;color:var(--text);border-radius:22px;padding:22px 20px 20px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);transition:transform .18s ease}
 .card:hover,.card:active{transform:translateY(-5px) scale(1.015)}
 .card img{width:96px;height:96px;border-radius:22px;display:block;object-fit:contain;background:#0a0c28}
+.card img.wide{width:min(100%,240px);height:auto;aspect-ratio:482/258;border-radius:16px;object-fit:cover}
 .card h3{font-family:'Orbitron',sans-serif;font-size:24px;letter-spacing:1px;margin:14px 0 6px}
 .card p{color:var(--muted);font-size:17px;font-weight:600;line-height:1.35;min-height:69px}
 .play{display:inline-block;margin-top:14px;font-weight:700;font-size:18px;padding:10px 22px;border-radius:999px;color:#0a0c28}
@@ -125,7 +126,7 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <p>Drop popcorn and candy, line up four in a row. Vs computer, pass-and-play, or a friend.</p>
 <span class="play">▶ Play free</span></a>
 <a class="card c-crib" href="https://popmashbattleship.pages.dev/?src=popmash-hub">
-<img src="popmash-battleship.svg?v=1.2.7" alt="PopMash Battleship icon" loading="lazy"><h3>POPMASH BATTLESHIP</h3>
+<img class="wide" src="popmash-battleship.svg?v=1.3.5" alt="PopMash Battleship icon" loading="lazy"><h3>POPMASH BATTLESHIP</h3>
 <p>Popcorn fleet vs candy fleet — hide your ships and sink theirs. Vs computer or a friend.</p>
 <span class="play">▶ Play free</span></a>
 </div>
@@ -177,10 +178,10 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <a class="fb" href="https://www.facebook.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.2v3h2.5v7h2.8z"/></svg>Facebook</a>
 <a class="ig" href="https://www.instagram.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
 </nav>
-PopMash Games · Free to play in your browser<br><span id="footVer">v1.3.4</span></footer>
+PopMash Games · Free to play in your browser<br><span id="footVer">v1.3.5</span></footer>
 </div>
 <script>
-var APP_VERSION='v1.3.4';
+var APP_VERSION='v1.3.5';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
@@ -397,7 +398,7 @@ paint();
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.3.4 -->
+<!-- PopMash Support & Suggest popup v1.3.5 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -425,7 +426,7 @@ paint();
 </div>
 <script>
 (function(){
- var APP='PopMash Games', VER='v1.3.4', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Games', VER='v1.3.5', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

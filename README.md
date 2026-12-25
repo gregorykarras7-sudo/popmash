@@ -1,5 +1,7 @@
-# PopMash Games 🍿 v1.3.4
+# PopMash Games 🍿 v1.3.5
 
+
+**v1.3.5:** PopMash Battleship card logo enlarged — thumbnail cropped to the wide banner art (no square padding) and shown in a wide frame up to 240px so it fills the card instead of shrinking.
 
 **v1.3.4:** Kernal Konnect 4 card title wraps as KERNAL above KONNECT 4 (Konnect 4 kept together), same as Crazy 8s.
 
