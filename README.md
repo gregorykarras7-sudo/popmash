@@ -1,4 +1,6 @@
-# PopMash Games 🍿 v1.4.1
+# PopMash Games 🍿 v1.4.2
+
+**v1.4.2:** 🏆 Leaderboard fix — hub boards now check all 3 relays, accept the same entries the games publish (incl. 🏅 best score), wait longer for retained rankings, and fall back to a second CDN for the MQTT library.
 
 **v1.4.1:** 🔥 Daily streak bar under the tagline — visit each day to grow it, last-7-days dots, best streak saved on the device, with a 🏆 community streak leaderboard (username only, opt-in).
 
