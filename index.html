@@ -66,6 +66,9 @@ h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(38px,9vw,68
 .lb-row.me{background:#3a2d7a}
 .lb-row .lb-score{white-space:nowrap;color:var(--gold)}
 .lb-status{color:var(--muted);font-weight:700;padding:8px 2px}
+.lb-champions{display:none;margin-top:16px}.lb-champions.open{display:block}.lb-champions h4{margin:0 0 8px;color:var(--gold);font-size:17px}.lb-champ-game{margin:0 0 10px}.lb-champ-title{font-weight:900;color:var(--muted);font-size:13px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:2px}.lb-champ-row{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border-radius:9px;font-weight:700}.lb-champ-row.me{background:#3a2d7a}.lb-champ-score{white-space:nowrap;color:var(--gold);font-size:14px}
+.lb-overlay.streak .lb-sheet{width:min(820px,100%)}
+@media (min-width:680px){.lb-overlay.streak .lb-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.lb-overlay.streak .lb-champions{margin-top:0;border-left:1px solid rgba(255,210,60,.35);padding-left:20px;max-height:62dvh;overflow:auto}}
 .lb-refresh{width:100%;margin-top:14px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;font:inherit;font-weight:900;cursor:pointer}
 .play{display:inline-block;margin-top:14px;font-weight:700;font-size:18px;padding:10px 22px;border-radius:999px;color:#0a0c28}
 .c-crib{box-shadow:0 0 0 1px rgba(0,220,255,.35),0 14px 34px rgba(0,0,0,.45)} .c-crib h3{color:var(--cyan)} .c-crib .play{background:var(--cyan);box-shadow:0 0 22px rgba(0,220,255,.55)}
@@ -209,8 +212,10 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <button type="button" class="lb-close" id="lbClose" aria-label="Close leaderboard">✕</button>
 <h3 id="lbTitle">🏆 Leaderboard</h3>
 <div class="lb-sub">Community rankings · username only</div>
+<div class="lb-cols"><div class="lb-main">
 <div class="lb-join" id="lbJoin"><div class="lb-join-label">🔥 Join the streak board</div><div class="lb-join-row"><input id="lbJoinName" maxlength="16" placeholder="Username" aria-label="Username for streak leaderboard"><button type="button" id="lbJoinBtn">Join 🔥</button></div></div>
 <div id="lbList" aria-live="polite"></div>
+</div><div class="lb-champions" id="lbChampions" aria-live="polite"></div></div>
 <button type="button" class="lb-refresh" id="lbRefresh">↻ Refresh rankings</button>
 </div>
 </div>
@@ -562,7 +567,8 @@ function refresh(){
  readBoard(game,function(rows){
   if(seq!==requestSeq||!current||current.id!==game)return;
   refreshBtn.disabled=false;refreshBtn.textContent="↻ Refresh rankings";
-  if(rows.length){saveCache(game,rows);render(rows,"")}
+  if(rows.length){saveCache(game,rows);render(rows,"");
+   if(game==="streak"){champStreakRows=rows;renderChampions("")}}
   else if(cached&&cached.rows.length)render(cached.rows,"Live board is empty right now — showing saved rankings.");
   else if(game==="streak"&&localStreakEntry())render([],"You're on the board — live rankings catching up…");
   else render([],game==="streak"?"No streak scores yet — join above to be the first! 🔥":"No community scores yet — be the first! Opt in inside the game, win, then check back.");
@@ -580,32 +586,107 @@ function publishStreak(name){
    c.on("connect",function(){c.publish("popmash/lb/v1/streak/"+s.deviceId,entry,{retain:true,qos:1},function(){try{c.end(true)}catch(e){}})});
    c.on("error",function(){try{c.end(true)}catch(e){}})}catch(e){}})});
 }
+
+/* Game champions in streak sheet: top 3 of every game board, 🔥 if they
+   also have a daily streak. One MQTT subscription per broker for all games. */
+var CHAMP_GAMES=[["cribclash","Crib Clash"],["euker","Kernal Euker"],["crazy8s","Kernal Crazy 8s"],["luminachess","LuminaChess"],["konnect4","Kernal Konnect 4"],["battleship","PopMash Battleship"],["snake","Kernal Snake"],["kernalpop","Kernal Pop"],["kernalblaster","Kernal Blaster"],["krossword","Kernal Krossword"],["justsudoku","Just Sudoku"],["minesweeper","Kernal Mines Sweeper"]];
+var champEl=document.getElementById("lbChampions"),champData=null,champStreakRows=null,champLoading=false,champFetchedAt=0;
+function champCacheLoad(){try{var c=JSON.parse(localStorage.getItem("popmash_lb_champions"));
+ if(c&&c.games)return c}catch(e){}return null}
+function sortRows(game,arr){arr.sort(function(a,b){return game==="luminachess"?(((b.elo||1000)-(a.elo||1000))||b.wins-a.wins):b.wins-a.wins||b.points-a.points||(game==="justsudoku"?((a.best||1e9)-(b.best||1e9)):(b.best|0)-(a.best|0))});return arr}
+function renderChampions(note){
+ if(!champEl||!current||current.id!=="streak")return;
+ var streakRows=mergeLocalStreak((champStreakRows||[]).slice());
+ var fire={};streakRows.forEach(function(r){fire[String(r.name).toLowerCase()]=r.wins|0});
+ var myName="";try{myName=cleanName(localStorage.getItem("popmash_lb_name")||"").toLowerCase()}catch(e){}
+ var mine=localStreakEntry();if(mine)myName=mine.name.toLowerCase();
+ var html="<h4>🏆 Game champions</h4>";
+ var any=false;
+ if(champData)CHAMP_GAMES.forEach(function(g){
+  var rows=(champData[g[0]]||[]).slice(0,3);if(!rows.length)return;any=true;
+  html+='<div class="lb-champ-game"><div class="lb-champ-title">'+esc(g[1])+"</div>";
+  rows.forEach(function(r,i){
+   var isMe=(myName&&String(r.name).toLowerCase()===myName)||(r.deviceId&&r.deviceId===myDeviceId(g[0]));
+   var f=fire[String(r.name).toLowerCase()];
+   html+='<div class="lb-champ-row'+(isMe?" me":"")+'"><span>'+(i+1)+". "+esc(r.name)+
+    (i===0?" 👑":i===1?" 🥈":" 🥉")+(f!=null?" 🔥 "+f+"d":"")+(isMe?" (you)":"")+
+    '</span><span class="lb-champ-score">'+(g[0]==="luminachess"?"♟️ "+(r.elo||1000):(r.wins|0)+" wins")+"</span></div>"});
+  html+="</div>"});
+ if(!any)html+='<div class="lb-status">'+esc(note||"Loading game champions…")+"</div>";
+ else if(note)html+='<div class="lb-status">'+esc(note)+"</div>";
+ champEl.innerHTML=html;
+}
+function readAllBoards(cb){var found={},done=0;
+ mqttLib(function(err){if(err)return cb(null);
+  BROKERS.forEach(function(url){var finished=false;
+   function fin(){if(finished)return;finished=true;if(++done===BROKERS.length){
+     var games={};
+     Object.keys(found).forEach(function(k){var e=found[k];
+       (games[e._game]=games[e._game]||[]).push(e)});
+     Object.keys(games).forEach(function(g){sortRows(g,games[g]);
+       games[g].forEach(function(e){delete e._game});
+       if(games[g].length)saveCache(g,games[g].slice(0,20));
+       if(g==="streak")champStreakRows=games[g].slice(0,20);
+       games[g]=games[g].slice(0,3)});
+     cb(games)}}
+   try{var c=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:0});
+    c.on("connect",function(){c.subscribe("popmash/lb/v1/+/+",function(){
+      setTimeout(function(){try{c.end(true)}catch(e){}fin()},4200)})});
+    c.on("message",function(t,p){try{var parts=t.split("/");var game=parts[3],id=parts[4];
+      var e=JSON.parse(p.toString());
+      if(validEntry(e)){var k=game+"/"+id;
+        if(!found[k]||e.updated>found[k].updated){e.deviceId=id;e.name=cleanName(e.name);e._game=game;found[k]=e}}}catch(x){}});
+    c.on("error",fin);setTimeout(fin,9000)}catch(e){fin()}})})}
+function loadChampions(force){
+ if(!champEl)return;
+ if(!champData){var c=champCacheLoad();
+  if(c){champData=c.games;champStreakRows=c.streakRows||champStreakRows;champFetchedAt=c.savedAt||0}}
+ renderChampions(champData?"":"Loading game champions…");
+ if(champLoading)return;
+ if(!force&&champData&&Date.now()-champFetchedAt<120000)return;
+ champLoading=true;
+ readAllBoards(function(games){
+  champLoading=false;champFetchedAt=Date.now();
+  if(games&&Object.keys(games).length){
+   champData=games;
+   if(games.streak)champStreakRows=games.streak;
+   try{localStorage.setItem("popmash_lb_champions",
+    JSON.stringify({games:games,streakRows:champStreakRows||[],savedAt:champFetchedAt}))}catch(e){}
+   renderChampions("");
+  }else renderChampions(champData?"":"No game champions yet — win a game and save your score!");
+ });
+}
 var joinRow=document.getElementById("lbJoin"),joinName=document.getElementById("lbJoinName"),joinBtn=document.getElementById("lbJoinBtn");
 if(joinBtn)joinBtn.addEventListener("click",function(){
  var name=cleanName(joinName.value);if(name.length<2){joinName.focus();return}
  publishStreak(name);joinRow.classList.remove("open");
- refresh();setTimeout(function(){if(current&&current.id==="streak")refresh()},2600);
+ refresh();renderChampions("");
+ setTimeout(function(){if(current&&current.id==="streak")refresh()},2600);
 });
 (function(){var s=streakState(),name="";try{name=localStorage.getItem("popmash_lb_name")||""}catch(e){}
  if(s.optIn&&cleanName(name).length>=2)publishStreak(cleanName(name));})();
 function open(btn){
  current={id:btn.getAttribute("data-lb"),title:btn.getAttribute("data-lb-title")};
  lastFocus=btn;titleEl.textContent="🏆 "+current.title+" Leaderboard";
- overlay.classList.add("open");closeBtn.focus();
+ overlay.classList.add("open");overlay.classList.toggle("streak",current.id==="streak");
+ if(champEl)champEl.classList.toggle("open",current.id==="streak");
+ closeBtn.focus();
  if(joinRow){var joined=streakState().optIn;joinRow.classList.toggle("open",current.id==="streak"&&!joined);
   if(current.id==="streak"&&joinName&&!joinName.value){try{joinName.value=localStorage.getItem("popmash_lb_name")||""}catch(e){}}}
  if(current.id==="streak"&&streakState().optIn){var nm=cleanName(streakState().name||"");
   if(nm.length<2){try{nm=cleanName(localStorage.getItem("popmash_lb_name")||"")}catch(e){}}
   if(nm.length>=2)publishStreak(nm)}
  refresh();
- if(current.id==="streak")setTimeout(function(){if(current&&current.id==="streak")refresh()},2600);
+ if(current.id==="streak"){loadChampions(false);
+  setTimeout(function(){if(current&&current.id==="streak")refresh()},2600)}
 }
-function close(){overlay.classList.remove("open");requestSeq++;current=null;
+function close(){overlay.classList.remove("open");overlay.classList.remove("streak");requestSeq++;current=null;
  if(lastFocus)lastFocus.focus()}
 document.querySelectorAll("[data-lb]").forEach(function(btn){
  btn.addEventListener("click",function(){open(btn)})});
 closeBtn.addEventListener("click",close);
-refreshBtn.addEventListener("click",refresh);
+refreshBtn.addEventListener("click",function(){refresh();
+ if(current&&current.id==="streak")loadChampions(true)});
 overlay.addEventListener("click",function(e){if(e.target===overlay)close()});
 document.addEventListener("keydown",function(e){
  if(e.key==="Escape"&&overlay.classList.contains("open"))close()});
