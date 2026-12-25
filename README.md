@@ -1,5 +1,7 @@
-# PopMash Games 🍿 v1.3.3
+# PopMash Games 🍿 v1.3.4
 
+
+**v1.3.4:** Kernal Konnect 4 card title wraps as KERNAL above KONNECT 4 (Konnect 4 kept together), same as Crazy 8s.
 
 **v1.3.3:** Kernal Crazy 8s card title wraps as KERNAL above CRAZY 8S (Crazy 8s kept together on one line) so 8S no longer sits alone. (v1.3.2 added the Kernal Pop Arcade card.)
 **v1.3.1:** 🃏🐍 Added Kernal Crazy 8s card (Card Games) and Kernal Snake card (new Arcade Games section), linking with ?src=popmash; thumbnails are inset SVG wrappers (kernal-crazy8s.svg / kernal-snake.svg) so the logos aren't cut off by the rounded corners. Meta descriptions updated.
