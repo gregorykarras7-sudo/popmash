@@ -1,4 +1,6 @@
-# PopMash Games 🍿 v1.4.4
+# PopMash Games 🍿 v1.4.5
+
+**v1.4.5:** 🔥 Daily streak board: Join row now at the top of the sheet with a clear label; joined players always see their own highlighted (you) row with current streak/best even before live rankings catch up or outside the top 20; opening/joining republishes then refreshes.
 
 **v1.4.4:** 🏅 Just Sudoku leaderboard rows now show each player's best solve time as a time (e.g. 🏅 3:42) instead of raw seconds; entries without a time still show as before. LuminaChess rows rank and show by ♟️ Elo. Leaderboard medals: 👑 1st, 🥈 2nd, 🥉 3rd, 🏆 for the rest.
 **v1.4.3:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
