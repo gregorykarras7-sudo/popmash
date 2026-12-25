@@ -1,4 +1,6 @@
-# PopMash Games 🍿 v1.4.5
+# PopMash Games 🍿 v1.4.6
+
+**v1.4.6:** Link card (OG/Twitter share preview) redone banner-style: 3D popcorn mascot popping large, POPMASH GAMES, Pop in. Play free., popmash.pages.dev · 12 FREE GAMES (1200×630 og-card.png, cache-busted ?v=1.4.6).
 
 **v1.4.5:** 🔥 Daily streak board: Join row now at the top of the sheet with a clear label; joined players always see their own highlighted (you) row with current streak/best even before live rankings catch up or outside the top 20; opening/joining republishes then refreshes. Streak sheet also shows 🏆 Game champions (top 3 of every game, 👑/🥈/🥉 beside name, 🔥 + streak days if they also have a daily streak) on the side on wide screens, below on mobile.
 
