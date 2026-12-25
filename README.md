@@ -1,5 +1,7 @@
-# PopMash Games 🍿 v1.3.7
+# PopMash Games 🍿 v1.3.8
 
+
+**v1.3.8:** Fine-print disclaimer stretched across the bottom of the hub — entertainment-only/as-is terms, no gambling or cash prizes, player conduct and child-supervision notes, third-party/trademark notice, and voluntary-donation wording.
 
 **v1.3.7:** 🏆 Community Leaderboard button beside every game logo on the hub — opens that game's saved rankings (👑 #1, 🏆 everyone else, username only), cached on-device and refreshed live from the same community board the games publish to.
 

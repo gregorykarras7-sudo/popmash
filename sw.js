@@ -1,4 +1,4 @@
-const CACHE = "popmash-v1.3.7";
+const CACHE = "popmash-v1.3.8";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-card.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(
