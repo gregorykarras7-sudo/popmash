@@ -1,5 +1,7 @@
-# PopMash Games 🍿 v1.3.5
+# PopMash Games 🍿 v1.3.6
 
+
+**v1.3.6:** All hub card logos bigger — 96px → 132px; Snake/Crazy 8s inset padding removed, Kernal Pop/Krossword thumbnails cropped tighter so the art fills the frame.
 
 **v1.3.5:** PopMash Battleship card logo enlarged — thumbnail cropped to the wide banner art (no square padding) and shown in a wide frame up to 240px so it fills the card instead of shrinking.
 
