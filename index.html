@@ -108,6 +108,18 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 @media (max-width:640px){.share-top{top:10px;left:6px;font-size:13px;padding:9px 15px}}
 @media (max-width:640px){.mascot-top{width:50px;height:50px;top:10px;right:6px}}
 @media (prefers-reduced-motion:reduce){.star,.mascot-top,.mascot-foot{animation:none}}
+.streak{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:14px auto 4px;padding:10px 18px;max-width:560px;border-radius:999px;background:rgba(10,12,40,.72);border:1px solid rgba(255,140,0,.55);box-shadow:0 0 0 1px rgba(255,140,0,.25),0 10px 26px rgba(0,0,0,.45);font-weight:700}
+.streak .flame{font-size:20px}
+.streak .count{font-family:'Orbitron',sans-serif;color:var(--gold);letter-spacing:1px}
+.streak .msg{color:var(--muted);font-size:15px}
+.streak .dots{display:inline-flex;gap:5px}
+.streak .dot{width:11px;height:11px;border-radius:50%;background:rgba(170,182,232,.25);border:1px solid rgba(170,182,232,.45)}
+.streak .dot.on{background:#ff8c00;border-color:#ffd23c;box-shadow:0 0 8px rgba(255,140,0,.8)}
+.streak .dot.today{outline:2px solid var(--gold);outline-offset:1px}
+.streak-lb{font:inherit;font-weight:800;color:var(--gold);background:rgba(255,210,60,.14);border:1px solid rgba(255,210,60,.6);border-radius:999px;padding:6px 14px;cursor:pointer}
+.lb-join{display:none;gap:8px;margin:12px 0 2px}.lb-join.open{display:flex}
+.lb-join input{flex:1;min-width:0;padding:11px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700}
+.lb-join button{padding:11px 18px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;font:inherit;font-weight:900;cursor:pointer}
 .wrap{z-index:2}
 @media (max-width:640px){body{background-size:100% 460px,100vw auto,auto,auto,auto}header{min-height:57vw}}
 </style>
@@ -121,6 +133,7 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <h1 class="sr-only">PopMash Games — Pop in. Play free.</h1>
 </header>
 <div class="sub">Free browser games — no download, no sign-up. Play a friend with a link, or jump in solo.</div>
+<div class="streak" id="streakBar" role="status" aria-label="Daily streak"><span class="flame" aria-hidden="true">🔥</span><span class="count" id="streakCount">1-day streak</span><span class="dots" id="streakDots" aria-hidden="true"></span><span class="msg" id="streakMsg">Come back tomorrow to keep it going!</span><button type="button" class="streak-lb" data-lb="streak" data-lb-title="Daily Streak" aria-label="Daily streak community leaderboard">🏆 Leaderboard</button></div>
 <main>
 <section class="cat cat-cards" aria-label="CARD GAMES">
 <div class="cat-head"><h2>🃏 CARD GAMES</h2></div>
@@ -197,6 +210,7 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <h3 id="lbTitle">🏆 Leaderboard</h3>
 <div class="lb-sub">Community rankings · username only</div>
 <div id="lbList" aria-live="polite"></div>
+<div class="lb-join" id="lbJoin"><input id="lbJoinName" maxlength="16" placeholder="Username" aria-label="Username for streak leaderboard"><button type="button" id="lbJoinBtn">Join 🔥</button></div>
 <button type="button" class="lb-refresh" id="lbRefresh">↻ Refresh rankings</button>
 </div>
 </div>
@@ -216,11 +230,32 @@ footer{margin-top:36px;text-align:center;color:#6f7bb8;font-size:14px;font-weigh
 <a class="fb" href="https://www.facebook.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.2v3h2.5v7h2.8z"/></svg>Facebook</a>
 <a class="ig" href="https://www.instagram.com/popmashgames" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a>
 </nav>
-PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.0</span></footer>
+PopMash Games · Free to play in your browser<br><span id="footVer">v1.4.1</span></footer>
 </div>
 <section class="disclaimer" aria-label="PopMash Games disclaimer"><strong>Disclaimer:</strong> PopMash Games is provided for entertainment only, “as is” and “as available,” without warranties of any kind. Games, scores, rankings, chat and other player content may be interrupted, inaccurate, changed or removed at any time. No real-money gambling, cash prizes or items of monetary value are offered; virtual scores and rankings have no cash value. Donations are voluntary and do not purchase goods, services, prizes or advantages. You are responsible for your conduct and anything you submit — please be respectful and do not share personal, financial or account information. Children should play with a parent or guardian’s permission and supervision. To the fullest extent permitted by law, PopMash Games is not responsible for losses or damages arising from use of, or inability to use, the games, or from third-party websites, services or content linked from here. All third-party names, logos and trademarks belong to their respective owners; no affiliation or endorsement is implied. By playing, you agree to use PopMash Games lawfully and at your own risk.</section>
 <script>
-var APP_VERSION='v1.4.0';
+(function(){
+ function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+ var today=new Date(),tk=key(today),y=new Date(today);y.setDate(y.getDate()-1);
+ var st={last:'',count:0,best:0,days:[]};
+ try{var raw=localStorage.getItem('popmash_streak');if(raw)st=Object.assign(st,JSON.parse(raw));}catch(e){}
+ if(st.last!==tk){
+   st.count=(st.last===key(y))?st.count+1:1;
+   st.last=tk;
+   if(st.days.indexOf(tk)<0)st.days.push(tk);
+   st.days=st.days.slice(-60);
+   st.best=Math.max(st.best||0,st.count);
+   try{localStorage.setItem('popmash_streak',JSON.stringify(st));}catch(e){}
+ }
+ var c=document.getElementById('streakCount'),m=document.getElementById('streakMsg'),dots=document.getElementById('streakDots');
+ if(c)c.textContent=st.count+'-day streak'+(st.best>st.count?' · best '+st.best:'');
+ if(m)m.textContent=st.count>=30?'🏆 30 days! Legend!':st.count>=7?'🎉 A full week! Keep it burning!':st.count>=3?'Keep it burning — see you tomorrow!':'Come back tomorrow to keep it going!';
+ window.__pmStreak=st;
+ if(dots){for(var i=6;i>=0;i--){var d=new Date(today);d.setDate(d.getDate()-i);var sp=document.createElement('span');sp.className='dot'+(st.days.indexOf(key(d))>=0?' on':'')+(i===0?' today':'');dots.appendChild(sp);}}
+})();
+</script>
+<script>
+var APP_VERSION='v1.4.1';
 (function(){var el=document.getElementById('footVer');if(el)el.textContent=APP_VERSION;})();
 (function(){
  try{
@@ -479,7 +514,7 @@ function render(rows,note){
  var html=rows.map(function(r,i){
   return '<div class="lb-row'+(r.deviceId&&r.deviceId===me?" me":"")+'"><span>'+(i+1)+". "+
    esc(r.name)+(i===0?" 👑":" 🏆")+(r.deviceId&&r.deviceId===me?" (you)":"")+
-   '</span><span class="lb-score">'+(r.wins|0)+" wins · "+(r.points|0)+" pts</span></div>"}).join("");
+   '</span><span class="lb-score">'+(current.id==="streak"?"🔥 "+(r.wins|0)+" days · best "+(r.points|0):(r.wins|0)+" wins · "+(r.points|0)+" pts")+"</span></div>"}).join("");
  if(note)html+='<div class="lb-status">'+esc(note)+"</div>";
  listEl.innerHTML=html||'<div class="lb-status">'+esc(note||"No community scores yet — be the first!")+"</div>";
 }
@@ -513,10 +548,34 @@ function refresh(){
   else render([],"No community scores yet — be the first! Opt in inside the game, win, then check back.");
  });
 }
+
+function streakState(){try{return JSON.parse(localStorage.getItem("popmash_lb_streak"))||{}}catch(e){return{}}}
+function publishStreak(name){
+ var st=window.__pmStreak||{count:1,best:1},s=streakState();
+ if(!s.deviceId)s.deviceId="d"+Math.random().toString(16).slice(2,14);
+ s.optIn=true;try{localStorage.setItem("popmash_lb_streak",JSON.stringify(s));
+ localStorage.setItem("popmash_lb_name",name)}catch(e){}
+ var entry=JSON.stringify({name:name,wins:st.count|0,points:Math.max(st.best|0,st.count|0),updated:Date.now()});
+ mqttLib(function(err){if(err)return;BROKERS.forEach(function(url){
+  try{var c=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:0});
+   c.on("connect",function(){c.publish("popmash/lb/v1/streak/"+s.deviceId,entry,{retain:true},function(){try{c.end(true)}catch(e){}})});
+   c.on("error",function(){try{c.end(true)}catch(e){}})}catch(e){}})});
+}
+var joinRow=document.getElementById("lbJoin"),joinName=document.getElementById("lbJoinName"),joinBtn=document.getElementById("lbJoinBtn");
+if(joinBtn)joinBtn.addEventListener("click",function(){
+ var name=cleanName(joinName.value);if(name.length<2){joinName.focus();return}
+ publishStreak(name);joinRow.classList.remove("open");
+ setTimeout(refresh,1200);
+});
+(function(){var s=streakState(),name="";try{name=localStorage.getItem("popmash_lb_name")||""}catch(e){}
+ if(s.optIn&&cleanName(name).length>=2)publishStreak(cleanName(name));})();
 function open(btn){
  current={id:btn.getAttribute("data-lb"),title:btn.getAttribute("data-lb-title")};
  lastFocus=btn;titleEl.textContent="🏆 "+current.title+" Leaderboard";
- overlay.classList.add("open");closeBtn.focus();refresh();
+ overlay.classList.add("open");closeBtn.focus();
+ if(joinRow){var joined=streakState().optIn;joinRow.classList.toggle("open",current.id==="streak"&&!joined);
+  if(current.id==="streak"&&joinName&&!joinName.value){try{joinName.value=localStorage.getItem("popmash_lb_name")||""}catch(e){}}}
+ refresh();
 }
 function close(){overlay.classList.remove("open");requestSeq++;current=null;
  if(lastFocus)lastFocus.focus()}
@@ -529,7 +588,7 @@ document.addEventListener("keydown",function(e){
  if(e.key==="Escape"&&overlay.classList.contains("open"))close()});
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.4.0 -->
+<!-- PopMash Support & Suggest popup v1.4.1 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -557,7 +616,7 @@ document.addEventListener("keydown",function(e){
 </div>
 <script>
 (function(){
- var APP='PopMash Games', VER='v1.4.0', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Games', VER='v1.4.1', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

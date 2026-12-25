@@ -1,4 +1,6 @@
-# PopMash Games 🍿 v1.4.0
+# PopMash Games 🍿 v1.4.1
+
+**v1.4.1:** 🔥 Daily streak bar under the tagline — visit each day to grow it, last-7-days dots, best streak saved on the device, with a 🏆 community streak leaderboard (username only, opt-in).
 
 **v1.4.0:** 🔗 Share button at the top of the hub (top-left, opposite the mascot; footer Share stays). Game links open in their own tab/window so the installed PopMash app stays on the main screen — reopening it from the home screen lands on the hub top instead of resuming the last game; explicit manifest scope.
 
