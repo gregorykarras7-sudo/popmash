@@ -27,24 +27,41 @@ canvas#game{display:block;width:100%;aspect-ratio:16/9;background:#000;touch-act
 .diff button{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;border-radius:16px;padding:10px 16px;font-weight:900;font-size:16px;cursor:pointer}
 .diff button[aria-pressed=true]{background:#ff5a28;border-color:#ffd23c;color:#fff}
 .hidden{display:none!important}
-.hudbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px auto 0;max-width:960px}
-.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 13px;font-weight:800}
+.hudbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px auto 0;max-width:960px}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 10px;font-weight:800;font-size:14px}
 .pill.gold{color:#ffd23c}
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
-.controls button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:15px}
+.controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.controls button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:14px}
 details{max-width:760px;margin:16px auto 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 16px}
 summary{font-weight:900;cursor:pointer;font-size:17px}
 details li{margin:7px 0;line-height:1.45}
 .foot{text-align:center;opacity:.85;margin-top:16px;line-height:1.6}
 .foot a{color:#ffd23c}
-/* touch controls */
-#touch{position:absolute;inset:0;z-index:4;pointer-events:none}
-#joy{position:absolute;left:18px;bottom:18px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
-#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,210,60,.85);transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.tbtn{position:absolute;pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.45);color:#fff;font-weight:900;cursor:pointer}
-#fireBtn{right:20px;bottom:22px;width:96px;height:96px;border-radius:50%;background:rgba(255,60,40,.75);font-size:19px}
-#useBtn{right:128px;bottom:18px;width:64px;height:64px;border-radius:50%;background:rgba(255,180,0,.7);font-size:14px}
-#weapBtn{right:24px;bottom:132px;width:64px;height:64px;border-radius:50%;background:rgba(120,80,255,.7);font-size:13px}
+/* touch controls: small + see-through so they don't cover the game; 👁️ hides them */
+#touch{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.9}
+#joy{position:absolute;left:10px;bottom:10px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
+#joy:active{background:rgba(255,255,255,.16)}
+#joyKnob{position:absolute;left:50%;top:50%;width:38px;height:38px;border-radius:50%;background:rgba(255,210,60,.55);transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.tbtn{position:absolute;pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.35);color:#fff;font-weight:900;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.85);-webkit-user-select:none;user-select:none;padding:0}
+.tbtn:active{filter:brightness(1.4)}
+#fireBtn{right:12px;bottom:12px;width:64px;height:64px;border-radius:50%;background:rgba(255,60,40,.45);font-size:13px}
+#useBtn{right:84px;bottom:10px;width:46px;height:46px;border-radius:50%;background:rgba(255,180,0,.42);font-size:11px}
+#weapBtn{right:14px;bottom:84px;width:46px;height:46px;border-radius:50%;background:rgba(120,80,255,.42);font-size:10px}
+#hudToggle{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:17px;line-height:1;pointer-events:auto;touch-action:none;cursor:pointer;padding:0}
+#touch.collapsed #joy,#touch.collapsed .tbtn{display:none}
+.menuEmoji{font-size:52px;line-height:1}
+@media(max-width:560px){
+ .wrap{padding:6px 8px 18px}nav{padding:6px 0}.home{padding:8px 12px}
+ h1{font-size:34px}.tag{font-size:15px;margin:4px 0 8px}
+ .overlay{padding:10px}.overlay h2{font-size:26px}.overlay p{font-size:13px;margin:3px 0 8px}
+ .menuEmoji{font-size:28px}.btn{padding:10px 20px;font-size:16px}
+ .diff button{padding:7px 11px;font-size:14px}
+ #joy{width:76px;height:76px;left:8px;bottom:8px}#joyKnob{width:34px;height:34px}
+ #fireBtn{width:60px;height:60px;right:10px;bottom:10px}
+ #useBtn{width:44px;height:44px;right:78px;bottom:8px}
+ #weapBtn{width:44px;height:44px;right:12px;bottom:78px}
+ #hudToggle{width:34px;height:34px;font-size:15px;top:6px;right:6px}
+}
 @media(pointer:fine){#touch{display:none}}
 </style></head><body>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
@@ -59,9 +76,10 @@ details li{margin:7px 0;line-height:1.45}
   <button class="tbtn" id="fireBtn" type="button">🔥 FIRE</button>
   <button class="tbtn" id="useBtn" type="button">USE</button>
   <button class="tbtn" id="weapBtn" type="button">SWAP</button>
+  <button id="hudToggle" type="button" aria-label="Hide controls" title="Hide controls">👁️</button>
 </div>
 <div class="overlay" id="menu">
-  <div style="font-size:56px;line-height:1">🍿👹🏰</div>
+  <div class="menuEmoji">🍿👹🏰</div>
   <h2>Kernal Keep</h2>
   <p>3 castle levels full of popcorn demons. Find the gold key, open the locked door, and reach the glowing exit portal on every level.</p>
   <div class="diff" role="group" aria-label="Difficulty">
@@ -72,7 +90,7 @@ details li{margin:7px 0;line-height:1.45}
   <div><button class="btn" id="playBtn" type="button">▶ Play</button>
   <button class="btn alt hidden" id="resumeBtn" type="button">↻ Resume run</button></div>
   <p id="bestLine" style="opacity:.9"></p>
-  <p style="font-size:14px;opacity:.85">📱 Left stick moves · drag right side to look · FIRE shoots<br>⌨️ WASD + mouse · click / Space fires · E uses doors</p>
+  <p style="font-size:14px;opacity:.85">📱 Left stick moves · drag right side to look · FIRE shoots · 👁️ hides buttons<br>⌨️ WASD + mouse · click / Space fires · E uses doors</p>
 </div>
 <div class="overlay hidden" id="msgOverlay">
   <h2 id="msgTitle">Paused</h2><p id="msgText"></p>
@@ -99,20 +117,20 @@ details li{margin:7px 0;line-height:1.45}
 <details id="help"><summary>📖 How to play</summary>
 <ul>
 <li>🍿 <b>Goal:</b> clear popcorn demons, grab the <b>🗝️ gold key</b>, open the locked door and step to the <b>glowing exit portal</b>. Beat all 3 levels to win.</li>
-<li>📱 <b>Phone:</b> left stick moves, drag the right side of the screen to look around, hold <b>FIRE</b> to shoot, <b>USE</b> opens doors and the exit, <b>SWAP</b> changes weapon.</li>
+<li>📱 <b>Phone:</b> left stick moves, drag the right side of the screen to look around, hold <b>FIRE</b> to shoot, <b>USE</b> opens doors and the exit, <b>SWAP</b> changes weapon. Tap <b>👁️</b> (top-right) to hide the buttons, <b>🎮</b> brings them back.</li>
 <li>⌨️ <b>Computer:</b> WASD / arrows move and turn, drag mouse (or click the game for mouse-look) to aim, click or Space fires, <b>E</b> uses, <b>1 / 2</b> picks weapon, Shift runs, <b>M</b> map, <b>P</b> pause.</li>
 <li>🧈 <b>Butter Blaster</b> is fast. Find the <b>salt shotgun</b> for a big close-range spread — it eats shells, so watch your ammo.</li>
 <li>👹 <b>Popcorn Imps</b> rush and bite. <b>Burnt Brutes</b> are slow and tough. <b>Spitters</b> lob fireballs — keep moving!</li>
 <li>❤️ Hearts heal, 🧈 butter gives armour, 🔶 shells are ammo. Your run saves when you pause or leave — Resume picks it back up.</li>
 </ul></details>
 
-<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.0</span></div>
+<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.1</span></div>
 </div>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
 
 <script>
 "use strict";
-var APP_VERSION='v1.0.0';
+var APP_VERSION='v1.0.1';
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var W=960,H=540,HOR=H/2;
 function $(id){return document.getElementById(id)}
@@ -507,19 +525,19 @@ function drawWeapon(){
  ctx.restore();
 }
 function drawHUD(){
- ctx.fillStyle='rgba(10,4,14,.82)';ctx.fillRect(0,H-64,W,64);
- ctx.strokeStyle='#8a3040';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,H-64);ctx.lineTo(W,H-64);ctx.stroke();
- ctx.textAlign='left';ctx.font='900 30px system-ui';
- ctx.fillStyle=G.health>30?'#ff5a6e':'#ff2038';ctx.fillText('❤️ '+Math.ceil(G.health),22,H-22);
- ctx.fillStyle='#ffd23c';ctx.fillText('🧈 '+Math.ceil(G.armour),205,H-22);
- ctx.textAlign='center';ctx.font='900 24px system-ui';ctx.fillStyle='#fff';
- ctx.fillText(G.weapon===2&&G.hasShotgun?'SALT SHOTGUN':'BUTTER BLASTER',W/2,H-24);
- ctx.textAlign='right';ctx.font='900 30px system-ui';ctx.fillStyle='#ffe98a';
- ctx.fillText((G.weapon===2&&G.hasShotgun?'🔶 '+G.shells:'🧈 '+G.ammo),W-24,H-22);
- if(G.hasKey){ctx.font='30px system-ui';ctx.fillText('🗝️',W-150,H-22)}
+ ctx.fillStyle='rgba(10,4,14,.55)';ctx.fillRect(0,H-44,W,44);
+ ctx.strokeStyle='rgba(138,48,64,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,H-44);ctx.lineTo(W,H-44);ctx.stroke();
+ ctx.textAlign='left';ctx.font='900 22px system-ui';
+ ctx.fillStyle=G.health>30?'#ff5a6e':'#ff2038';ctx.fillText('❤️ '+Math.ceil(G.health),16,H-15);
+ ctx.fillStyle='#ffd23c';ctx.fillText('🧈 '+Math.ceil(G.armour),150,H-15);
+ ctx.textAlign='center';ctx.font='900 18px system-ui';ctx.fillStyle='#fff';
+ ctx.fillText(G.weapon===2&&G.hasShotgun?'SALT SHOTGUN':'BUTTER BLASTER',W/2,H-16);
+ ctx.textAlign='right';ctx.font='900 22px system-ui';ctx.fillStyle='#ffe98a';
+ ctx.fillText((G.weapon===2&&G.hasShotgun?'🔶 '+G.shells:'🧈 '+G.ammo),W-16,H-15);
+ if(G.hasKey){ctx.font='22px system-ui';ctx.fillText('🗝️',W-110,H-15)}
  // face
- ctx.font='38px system-ui';ctx.textAlign='center';
- ctx.fillText(G.health>60?'🍿':G.health>30?'😖':'💀',W/2-190,H-16);
+ ctx.font='28px system-ui';ctx.textAlign='center';
+ ctx.fillText(G.health>60?'🍿':G.health>30?'😖':'💀',W/2-150,H-12);
 }
 function drawMap(){
  var s=13,ox=16,oy=16;
@@ -692,6 +710,20 @@ holdBtn('weapBtn',function(){
  if(G.weapon===1&&G.hasShotgun){G.weapon=2;showMsg('🔫 Salt Shotgun')}
  else{G.weapon=1;showMsg('🧈 Butter Blaster')}
 });
+
+/* 👁️ hide / 🎮 show the touch buttons so the game is fully visible */
+var touchEl=$('touch'),hudToggle=$('hudToggle');
+function setControlsHidden(h){
+ touchEl.classList.toggle('collapsed',h);
+ hudToggle.textContent=h?'🎮':'👁️';
+ hudToggle.setAttribute('aria-label',h?'Show controls':'Hide controls');
+ hudToggle.title=h?'Show controls':'Hide controls';
+ try{localStorage.setItem('kk_controls_hidden',h?'1':'0')}catch(e){}
+ if(h){firing=false;joyId=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)'}
+}
+hudToggle.addEventListener('touchstart',function(e){e.preventDefault();e.stopPropagation();setControlsHidden(!touchEl.classList.contains('collapsed'))},{passive:false});
+hudToggle.addEventListener('click',function(){setControlsHidden(!touchEl.classList.contains('collapsed'))});
+try{if(localStorage.getItem('kk_controls_hidden')==='1')setControlsHidden(true)}catch(e){}
 
 /* demo backdrop behind menu */
 newGame('easy');state='menu';G.dir=.4;
@@ -874,7 +906,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,noteBest:noteBest,s
 if(S.optIn)setTimeout(function(){publish(false)},800);
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.0.0 -->
+<!-- PopMash Support & Suggest popup v1.0.1 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -902,7 +934,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='Kernal Keep', VER='v1.0.0', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='Kernal Keep', VER='v1.0.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

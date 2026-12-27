@@ -5,3 +5,4 @@ Original PopMash first-person raycaster: popcorn demons have taken the castle �
 - Play: https://kernalkeep.pages.dev/
 - Hub: https://popmash.pages.dev/
 - v1.0.0 — 3 levels, Easy/Medium/Hard, 3 demon types (Imp / Burnt Brute / Spitter), doors + gold keys, exit portals, 2 weapons, health/armour/ammo pickups, minimap, resume save, mobile joystick + look-drag + FIRE/USE/SWAP, desktop WASD/mouse/pointer-lock, synth sound + music, community leaderboard (win prompt), support/suggest, donate.
+- v1.0.1 — touch buttons much smaller + see-through, 👁️ top-right hides them (🎮 brings them back, remembered), slimmer see-through HUD bar, compact phone layout.
