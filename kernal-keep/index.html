@@ -126,13 +126,13 @@ details li{margin:7px 0;line-height:1.45}
 <li>❤️ Hearts heal, 🧈 butter gives armour, 🔶 shells are ammo. Your run saves when you pause or leave — Resume picks it back up.</li>
 </ul></details>
 
-<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.3</span></div>
+<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.4</span></div>
 </div>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
 
 <script>
 "use strict";
-var APP_VERSION='v1.0.3';
+var APP_VERSION='v1.0.4';
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var W=960,H=540,HOR=H/2;
 function $(id){return document.getElementById(id)}
@@ -196,7 +196,7 @@ var LEVELS=[
 "#.e.#.###.#.##...#.#",
 "#...#...#.#..#.###.#",
 "#.#####.#.##.#.....#",
-"#.....#.#....#####D#",
+"#.....#.#....#######",
 "#..s..#..B...e...#X#",
 "#.....######.#####.#",
 "#..a......e......L.#",
@@ -360,7 +360,7 @@ function use(){
  if(state!=='playing')return;
  var tx=Math.floor(G.px+Math.cos(G.dir)*1.05),ty=Math.floor(G.py+Math.sin(G.dir)*1.05);
  var c=cell(tx,ty);
- if(c==='X'){levelComplete();return}
+ if(c==='X'){if(!G.hasKey){showMsg('🔒 Locked — find the 🗝️ gold key and open the golden door first!');beep(180,.12,'square',.08);return}levelComplete();return}
  if(c==='D'||c==='L'){
   var d=G.doors[tx+','+ty];
   if(c==='L'&&!G.hasKey){showMsg('🔒 Locked — find the 🗝️ gold key first!');beep(180,.12,'square',.08);return}
@@ -655,7 +655,7 @@ document.querySelectorAll('[data-diff]').forEach(function(b){
 });
 $('playBtn').onclick=function(){newGame(diff);startPlay()};
 $('resumeBtn').onclick=function(){
- try{var s=JSON.parse(localStorage.getItem('kk_save'));if(s&&s.grid){G=s;diff=G.diff||'easy';startPlay();showMsg('↻ Run resumed');return}}catch(e){}
+ try{var s=JSON.parse(localStorage.getItem('kk_save'));if(s&&s.grid){G=s;diff=G.diff||'easy';if(G.level===0&&G.grid[10]&&G.grid[10][18]==='D'){G.grid[10][18]='#';if(G.doors)delete G.doors['18,10'];if(Math.floor(G.px)===18&&Math.floor(G.py)===10){G.px=18.5;G.py=9.5}}startPlay();showMsg('↻ Run resumed');return}}catch(e){}
  newGame(diff);startPlay();
 };
 $('msgMenu').onclick=function(){resetInputs();state='menu';$('msgOverlay').classList.add('hidden');$('menu').classList.remove('hidden');$('touch').classList.add('hidden');updatePills()};
@@ -941,7 +941,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,noteBest:noteBest,s
 if(S.optIn)setTimeout(function(){publish(false)},800);
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.0.3 -->
+<!-- PopMash Support & Suggest popup v1.0.4 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -969,7 +969,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='Kernal Keep', VER='v1.0.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='Kernal Keep', VER='v1.0.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
