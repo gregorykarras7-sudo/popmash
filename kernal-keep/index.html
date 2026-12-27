@@ -18,7 +18,7 @@ h1{font-size:clamp(38px,9vw,68px);margin:4px 0 0;text-align:center;letter-spacin
 .tag{text-align:center;font-weight:800;color:#ffd97a;margin:6px 0 12px;font-size:clamp(16px,4vw,21px)}
 .stage{position:relative;max-width:960px;margin:0 auto;border:3px solid #5a2436;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.65);touch-action:none}
 canvas#game{display:block;width:100%;aspect-ratio:16/9;background:#000;touch-action:none}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:linear-gradient(180deg,rgba(20,4,10,.55),rgba(20,4,10,.88));z-index:5}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;overflow-y:auto;text-align:center;padding:18px;background:linear-gradient(180deg,rgba(20,4,10,.55),rgba(20,4,10,.88));z-index:5}
 .overlay h2{font-size:clamp(28px,7vw,48px);margin:0 0 6px;color:#ffd23c;text-shadow:0 3px 0 #7a1d00}
 .overlay p{margin:4px 0 12px;font-weight:700;max-width:560px;line-height:1.45}
 .btn{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;box-shadow:0 5px 16px rgba(0,0,0,.5);margin:4px}
@@ -51,6 +51,7 @@ details li{margin:7px 0;line-height:1.45}
 #touch.collapsed #joy,#touch.collapsed .tbtn{display:none}
 .menuEmoji{font-size:52px;line-height:1}
 @media(max-width:560px){
+ .stage{min-height:min(72dvh,520px)}
  .wrap{padding:6px 8px 18px}nav{padding:6px 0}.home{padding:8px 12px}
  h1{font-size:34px}.tag{font-size:15px;margin:4px 0 8px}
  .overlay{padding:10px}.overlay h2{font-size:26px}.overlay p{font-size:13px;margin:3px 0 8px}
@@ -62,7 +63,8 @@ details li{margin:7px 0;line-height:1.45}
  #weapBtn{width:44px;height:44px;right:12px;bottom:78px}
  #hudToggle{width:34px;height:34px;font-size:15px;top:6px;right:6px}
 }
-@media(pointer:fine){#touch{display:none}}
+@media(pointer:fine) and (hover:hover){#touch{display:none}}
+@media(any-pointer:coarse){#touch{display:block}}
 </style></head><body>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
 <div class="wrap">
@@ -124,13 +126,13 @@ details li{margin:7px 0;line-height:1.45}
 <li>❤️ Hearts heal, 🧈 butter gives armour, 🔶 shells are ammo. Your run saves when you pause or leave — Resume picks it back up.</li>
 </ul></details>
 
-<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.1</span></div>
+<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.2</span></div>
 </div>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
 
 <script>
 "use strict";
-var APP_VERSION='v1.0.1';
+var APP_VERSION='v1.0.2';
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var W=960,H=540,HOR=H/2;
 function $(id){return document.getElementById(id)}
@@ -368,6 +370,7 @@ function use(){
  showMsg('Nothing to use here — face a door or the exit portal');
 }
 function levelComplete(){
+ resetInputs();
  var bonus=500+G.level*250;G.score+=bonus;
  beep(660,.16,'square',.1);setTimeout(function(){beep(880,.22,'square',.1)},140);
  if(G.level>=2){winGame();return}
@@ -383,6 +386,7 @@ function endScore(){
  updatePills();
 }
 function winGame(){
+ resetInputs();
  state='msg';localStorage.removeItem('kk_save');
  var timeBonus=Math.max(0,900-Math.floor(G.time))*2;G.score+=timeBonus;endScore();
  $('msgTitle').textContent='👑 Castle cleared!';
@@ -394,6 +398,7 @@ function winGame(){
   PopMashLeaderboard.promptWin(Math.min(1000,200+G.score/20|0),G.runId,G.score,'⭐ '+G.score.toLocaleString()+' · 👑 Castle cleared on '+DIFF[G.diff].label,'👑 You win!');
 }
 function gameOver(){
+ resetInputs();
  state='msg';localStorage.removeItem('kk_save');endScore();noiseHit(.5,.25);
  $('msgTitle').textContent='🍿 You got popped!';
  $('msgText').textContent='Reached '+LEVELS[G.level].name+' · '+G.kills+' demons popped · Score '+G.score.toLocaleString();
@@ -407,12 +412,13 @@ function saveRun(){
  try{localStorage.setItem('kk_save',JSON.stringify(G))}catch(e){}
 }
 function startPlay(){
+ resetInputs();
  state='playing';audio();
  $('menu').classList.add('hidden');$('msgOverlay').classList.add('hidden');
  $('touch').classList.remove('hidden');updatePills();
 }
 function pauseGame(){
- if(state!=='playing')return;state='msg';saveRun();
+ if(state!=='playing')return;resetInputs();state='msg';saveRun();
  $('msgTitle').textContent='⏸️ Paused';
  $('msgText').textContent=LEVELS[G.level].name+' · Score '+G.score.toLocaleString()+' · Run saved.';
  $('msgMain').textContent='▶ Keep going';
@@ -626,13 +632,13 @@ $('resumeBtn').onclick=function(){
  try{var s=JSON.parse(localStorage.getItem('kk_save'));if(s&&s.grid){G=s;diff=G.diff||'easy';startPlay();showMsg('↻ Run resumed');return}}catch(e){}
  newGame(diff);startPlay();
 };
-$('msgMenu').onclick=function(){state='menu';$('msgOverlay').classList.add('hidden');$('menu').classList.remove('hidden');$('touch').classList.add('hidden');updatePills()};
+$('msgMenu').onclick=function(){resetInputs();state='menu';$('msgOverlay').classList.add('hidden');$('menu').classList.remove('hidden');$('touch').classList.add('hidden');updatePills()};
 $('pauseBtn').onclick=function(){if(state==='playing')pauseGame()};
 $('mapBtn').onclick=function(){showMap=!showMap};
 function syncToggles(){$('soundBtn').textContent=soundOn?'🔊 Sound: ON':'🔇 Sound: OFF';$('musicBtn').textContent=musicOn?'🎵 Music: ON':'🎵 Music: OFF'}
 $('soundBtn').onclick=function(){soundOn=!soundOn;localStorage.setItem('kk_sound',soundOn?'1':'0');syncToggles()};
 $('musicBtn').onclick=function(){musicOn=!musicOn;localStorage.setItem('kk_music',musicOn?'1':'0');syncToggles();audio()};
-$('fullBtn').onclick=function(){var el=$('stage');if(el.requestFullscreen)el.requestFullscreen().catch(function(){})};
+$('fullBtn').onclick=function(){var el=$('stage');if(el.requestFullscreen){var fp=el.requestFullscreen();if(fp&&fp.catch)fp.catch(function(){})}else showMsg('Fullscreen is not available in this browser')};
 syncToggles();
 
 window.addEventListener('keydown',function(e){
@@ -640,6 +646,7 @@ window.addEventListener('keydown',function(e){
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].indexOf(k)>=0)e.preventDefault();
  if(state!=='playing')return;
  if(k===' ')firing=true;
+ if(e.repeat)return;
  if(k==='e')use();
  if(k==='1'){G.weapon=1;showMsg('🧈 Butter Blaster')}
  if(k==='2'){if(G.hasShotgun){G.weapon=2;showMsg('🔫 Salt Shotgun')}else showMsg('Find the salt shotgun first!')}
@@ -647,7 +654,7 @@ window.addEventListener('keydown',function(e){
  if(k==='p'||k==='escape')pauseGame();
 });
 window.addEventListener('keyup',function(e){var k=e.key.toLowerCase();keys[k]=false;if(k===' ')firing=false});
-window.addEventListener('blur',function(){keys={};firing=false;if(state==='playing')saveRun()});
+window.addEventListener('blur',function(){resetInputs();if(state==='playing')saveRun()});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='playing')saveRun()});
 
 /* mouse look: drag, or pointer-lock on click while playing */
@@ -697,11 +704,14 @@ joy.addEventListener('touchmove',function(e){for(var i=0;i<e.changedTouches.leng
 function joyEnd(e){for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)'}}
 joy.addEventListener('touchend',joyEnd);joy.addEventListener('touchcancel',joyEnd);
 
+function resetInputs(){firing=false;keys={};joyId=null;lookId=null;joyVec={x:0,y:0};var k=document.getElementById('joyKnob');if(k)k.style.transform='translate(-50%,-50%)'}
 function holdBtn(id,down,up){
  var el=$(id);
  el.addEventListener('touchstart',function(e){e.preventDefault();down()},{passive:false});
  el.addEventListener('touchend',function(e){e.preventDefault();if(up)up()},{passive:false});
+ el.addEventListener('touchcancel',function(){if(up)up()});
  el.addEventListener('mousedown',down);el.addEventListener('mouseup',function(){if(up)up()});
+ el.addEventListener('mouseleave',function(){if(up)up()});
 }
 holdBtn('fireBtn',function(){firing=true},function(){firing=false});
 holdBtn('useBtn',function(){use()});
@@ -721,8 +731,7 @@ function setControlsHidden(h){
  try{localStorage.setItem('kk_controls_hidden',h?'1':'0')}catch(e){}
  if(h){firing=false;joyId=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)'}
 }
-hudToggle.addEventListener('touchstart',function(e){e.preventDefault();e.stopPropagation();setControlsHidden(!touchEl.classList.contains('collapsed'))},{passive:false});
-hudToggle.addEventListener('click',function(){setControlsHidden(!touchEl.classList.contains('collapsed'))});
+hudToggle.addEventListener('click',function(e){e.stopPropagation();setControlsHidden(!touchEl.classList.contains('collapsed'))});
 try{if(localStorage.getItem('kk_controls_hidden')==='1')setControlsHidden(true)}catch(e){}
 
 /* demo backdrop behind menu */
@@ -841,7 +850,7 @@ function buildPrompt(){
  var el=document.createElement("div");
  el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Save your score to the leaderboard?");
  el.style.cssText="position:fixed;inset:0;background:rgba(4,6,26,.82);display:none;align-items:center;justify-content:center;z-index:99990;padding:16px;box-sizing:border-box;font-family:inherit";
- el.innerHTML='<div style="background:#171238;color:#fff;border:3px solid #ffd94d;border-radius:24px;padding:24px 20px;text-align:center;max-width:420px;width:100%;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.7)">'+
+ el.innerHTML='<div style="background:#171238;color:#fff;border:3px solid #ffd94d;border-radius:24px;padding:24px 20px;text-align:center;max-width:420px;width:100%;max-height:92dvh;overflow:auto;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.7)">'+
  '<div style="font-size:52px;line-height:1">🏆</div>'+
  '<div id="pmlb-win-ask"><h3 id="pmlb-win-heading" style="margin:8px 0 6px;font-size:24px">You win!</h3>'+
  '<p style="margin:0 0 6px;font-size:17px">Save your score to the leaderboard?</p>'+
@@ -906,7 +915,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,noteBest:noteBest,s
 if(S.optIn)setTimeout(function(){publish(false)},800);
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.0.1 -->
+<!-- PopMash Support & Suggest popup v1.0.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -934,7 +943,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='Kernal Keep', VER='v1.0.1', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='Kernal Keep', VER='v1.0.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1016,6 +1025,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
   try{var bp=JSON.parse(JSON.stringify(payload));bp._subject='[PopMash backup] '+payload._subject;fetch('https://formsubmit.co/ajax/'+BACKUP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(bp)}).catch(function(){});}catch(e){}
   var btn=document.getElementById('pmfSend'), st=document.getElementById('pmfStatus');
   btn.disabled=true;btn.textContent='Sending…';st.textContent='';
+  var pmfSendTimeout=setTimeout(function(){if(btn.disabled&&btn.textContent==='Sending…'){btn.disabled=false;btn.textContent='Send';st.textContent='That took too long — check your connection and try again.';var fb=document.getElementById('pmfFallback');if(fb)fb.classList.add('show');}},15000);
   document.getElementById('pmfFallback').classList.remove('show');
   fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
    .then(function(r){return r.json().catch(function(){return {};});})
