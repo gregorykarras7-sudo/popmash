@@ -121,18 +121,18 @@ details li{margin:7px 0;line-height:1.45}
 <li>🍿 <b>Goal:</b> clear popcorn demons, grab the <b>🗝️ gold key</b>, open the locked door and step to the <b>glowing exit portal</b>. Beat all 3 levels to win.</li>
 <li>📱 <b>Phone:</b> left stick moves, drag the right side of the screen to look around, hold <b>FIRE</b> to shoot, <b>USE</b> opens doors and the exit, <b>SWAP</b> changes weapon. Tap <b>👁️</b> (top-right) to hide the buttons, <b>🎮</b> brings them back.</li>
 <li>⌨️ <b>Computer:</b> WASD / arrows move and turn, drag mouse (or click the game for mouse-look) to aim, click or Space fires, <b>E</b> uses, <b>1 / 2</b> picks weapon, Shift runs, <b>M</b> map, <b>P</b> pause.</li>
-<li>🧈 <b>Butter Blaster</b> is fast. Find the <b>salt shotgun</b> for a big close-range spread — it eats shells, so watch your ammo.</li>
+<li>🥖 <b>Butter Blaster</b> (the baguette) is fast. Find the <b>salt shotgun</b> for a big close-range spread — it eats shells, so watch your ammo.</li>
 <li>👹 <b>Popcorn Imps</b> rush and bite. <b>Burnt Brutes</b> are slow and tough. <b>Spitters</b> lob fireballs — keep moving!</li>
 <li>❤️ Hearts heal, 🧈 butter gives armour, 🔶 shells are ammo. Your run saves when you pause or leave — Resume picks it back up.</li>
 </ul></details>
 
-<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.2</span></div>
+<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.3</span></div>
 </div>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
 
 <script>
 "use strict";
-var APP_VERSION='v1.0.2';
+var APP_VERSION='v1.0.3';
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var W=960,H=540,HOR=H/2;
 function $(id){return document.getElementById(id)}
@@ -522,11 +522,37 @@ function drawWeapon(){
   ctx.fillStyle='#6e4824';ctx.beginPath();ctx.moveTo(-34,-84);ctx.lineTo(34,-84);ctx.lineTo(52,14);ctx.lineTo(-52,14);ctx.closePath();ctx.fill();
   ctx.fillStyle='#ffd23c';ctx.fillRect(-17,-238,34,12);
  }else{
-  ctx.fillStyle='#7a3cff';ctx.beginPath();ctx.moveTo(-40,-70);ctx.lineTo(40,-70);ctx.lineTo(56,14);ctx.lineTo(-56,14);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#ffd23c';ctx.fillRect(-15,-205,30,140);
-  ctx.fillStyle='#ffe98a';ctx.fillRect(-15,-205,10,140);
-  ctx.fillStyle='#ff5a28';ctx.beginPath();ctx.arc(0,-212,19,0,7);ctx.fill();
-  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.arc(-8,-222,11,0,7);ctx.arc(9,-220,10,0,7);ctx.arc(0,-208,12,0,7);ctx.fill();
+  // Butter Blaster = baguette: long tapered golden loaf, crust slashes, melting butter pat on top
+  ctx.save();ctx.rotate(-.06);
+  var loaf=ctx.createLinearGradient(-34,0,34,0);
+  loaf.addColorStop(0,'#8a4d16');loaf.addColorStop(.28,'#c97e2c');loaf.addColorStop(.52,'#eaa94e');loaf.addColorStop(.78,'#c97e2c');loaf.addColorStop(1,'#7c4212');
+  ctx.fillStyle=loaf;ctx.beginPath();
+  ctx.moveTo(0,-232);
+  ctx.bezierCurveTo(20,-224,30,-190,32,-140);
+  ctx.bezierCurveTo(34,-88,40,-34,52,16);
+  ctx.lineTo(-52,16);
+  ctx.bezierCurveTo(-40,-34,-34,-88,-32,-140);
+  ctx.bezierCurveTo(-30,-190,-20,-224,0,-232);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(90,45,8,.65)';ctx.lineWidth=3;ctx.stroke();
+  // pale diagonal crust slashes
+  ctx.fillStyle='#f6dcab';
+  [[-8,-196],[6,-158],[-6,-120],[7,-82],[-5,-46]].forEach(function(s){
+   ctx.save();ctx.translate(s[0],s[1]);ctx.rotate(-.55);
+   ctx.beginPath();ctx.ellipse(0,0,17,6,0,0,7);ctx.fill();
+   ctx.fillStyle='rgba(160,95,30,.35)';ctx.beginPath();ctx.ellipse(0,3,15,3,0,0,7);ctx.fill();
+   ctx.restore();ctx.fillStyle='#f6dcab';
+  });
+  // crust speckles / crumbs
+  ctx.fillStyle='rgba(255,225,170,.8)';
+  [[-18,-176],[16,-138],[-20,-98],[18,-64],[-14,-24],[12,-205]].forEach(function(c){ctx.beginPath();ctx.arc(c[0],c[1],2.4,0,7);ctx.fill()});
+  // melting butter pat on the tip
+  ctx.fillStyle='#ffe98a';ctx.beginPath();
+  ctx.moveTo(-17,-228);ctx.lineTo(15,-234);ctx.lineTo(19,-214);ctx.lineTo(-13,-208);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffd23c';ctx.beginPath();
+  ctx.moveTo(-13,-208);ctx.lineTo(19,-214);ctx.lineTo(19,-204);ctx.quadraticCurveTo(8,-196,4,-206);ctx.quadraticCurveTo(-2,-192,-7,-204);ctx.quadraticCurveTo(-13,-198,-13,-208);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(-4,-226,9,3,-.15,0,7);ctx.fill();
+  ctx.restore();
  }
  ctx.restore();
 }
@@ -915,7 +941,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,noteBest:noteBest,s
 if(S.optIn)setTimeout(function(){publish(false)},800);
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.0.2 -->
+<!-- PopMash Support & Suggest popup v1.0.3 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -943,7 +969,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='Kernal Keep', VER='v1.0.2', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='Kernal Keep', VER='v1.0.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
