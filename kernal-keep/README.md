@@ -1,0 +1,7 @@
+# Kernal Keep
+
+Original PopMash first-person raycaster: popcorn demons have taken the castle — clear 3 levels with your butter blaster and salt shotgun, find each gold key, open the locked door and reach the exit portal. All art, maps, sounds and code are original (no third-party game assets).
+
+- Play: https://kernalkeep.pages.dev/
+- Hub: https://popmash.pages.dev/
+- v1.0.0 — 3 levels, Easy/Medium/Hard, 3 demon types (Imp / Burnt Brute / Spitter), doors + gold keys, exit portals, 2 weapons, health/armour/ammo pickups, minimap, resume save, mobile joystick + look-drag + FIRE/USE/SWAP, desktop WASD/mouse/pointer-lock, synth sound + music, community leaderboard (win prompt), support/suggest, donate.
