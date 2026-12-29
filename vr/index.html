@@ -16,8 +16,8 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.0.2</div>
-<div id="ui"><h1>POPMASH <span class="gold">VR ARCADE</span></h1><div class="sub">13 free games around you — every one immersive VR. Point your controller, pull the trigger, play.</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.0.3</div>
+<div id="ui"><h1>POPMASH <span class="gold">VR ARCADE</span></h1><div class="sub">9 games play right here in the arcade (▶ PLAY HERE), 4 are 🌀 PORTAL to standalone VR. Point, trigger, play — squeeze or Y/B for menu.</div>
 <button id="enter" disabled>Checking VR…</button><div id="status">Drag to look around in preview. Tap a cabinet to open its VR version, or use the list below — 2D links open the flat version.</div><nav id="games" aria-label="All games"></nav></div>
 <script>
 const GAMES=[
@@ -101,4 +101,480 @@ raycaster.ray.origin.setFromMatrixPosition(ctl.matrixWorld);raycaster.ray.direct
 const hit=raycaster.intersectObjects(panels)[0];if(hit)found=hit.object});setHover(found)}
 pops.forEach(s=>{s.position.y+=Math.sin(t*1.4+s.userData.bob)*.0009;s.rotation.y+=.003});
 glow.intensity=26+Math.sin(t*2)*6;renderer.render(scene,camera)});
+/* ===== PopMash VR world: room, embedded games, portals ===== */
+function __wrapLines(x,text,maxW){const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;
+  if(x.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w;}}
+ if(cur)lines.push(cur);return lines.length?lines:[''];}
+function __drawWrapped(x,text,cx,cy,maxW,maxH,weight,maxFs){let fs=maxFs,lines=[];
+ while(fs>18){x.font=weight+' '+fs+'px system-ui';lines=__wrapLines(x,text,maxW);
+  if(lines.length*fs*1.18<=maxH)break;fs-=3;}
+ x.font=weight+' '+fs+'px system-ui';const lh=fs*1.18,y0=cy-(lines.length-1)*lh/2;
+ lines.forEach((l,i)=>x.fillText(l,cx,y0+i*lh));return fs;}
+function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
+ while(x.measureText(text).width>maxW&&fs>14){fs-=3;x.font=weight+' '+fs+'px system-ui';}return fs;}
+/* room: floor, rug, ceiling ring, back wall sign glow */
+(function(){const floor=new THREE.Mesh(new THREE.CircleGeometry(9,48),
+  new THREE.MeshStandardMaterial({color:0x14143a,roughness:.85}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=0;scene.add(floor);
+ const rug=new THREE.Mesh(new THREE.CircleGeometry(3.4,40),
+  new THREE.MeshStandardMaterial({color:0x3b0f2e,roughness:.95}));
+ rug.rotation.x=-Math.PI/2;rug.position.y=.012;scene.add(rug);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.035,10,64),
+  new THREE.MeshBasicMaterial({color:0xffd23c}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
+ const ceil=new THREE.Mesh(new THREE.CircleGeometry(9,48),
+  new THREE.MeshStandardMaterial({color:0x0d0d30,roughness:.9,side:THREE.DoubleSide}));
+ ceil.rotation.x=Math.PI/2;ceil.position.y=5;scene.add(ceil);
+ const lamp=new THREE.Mesh(new THREE.TorusGeometry(1.6,.06,10,48),
+  new THREE.MeshBasicMaterial({color:0xffe9a8}));
+ lamp.rotation.x=Math.PI/2;lamp.position.y=4.55;scene.add(lamp);})();
+/* narrator + voice (hub) */
+let hubNarr=localStorage.getItem('popmash-vr-narrator-hub')==='1';
+let hubVoice=localStorage.getItem('popmash-vr-voice-hub')==='1';
+function hubSay(s){statusEl.textContent=s;
+ if(!hubNarr||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(
+   String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,''));
+  const vs=speechSynthesis.getVoices();
+  u.voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+  speechSynthesis.speak(u);}catch(e){}}
+window.__vrSay=hubSay;
+const hubUi=document.getElementById('ui');
+const bN=document.createElement('button');const bV=document.createElement('button');
+function paintHubBtns(){bN.textContent='🔊 Narrator '+(hubNarr?'ON':'OFF');
+ bV.textContent='🎤 Voice '+(hubVoice?'ON':'OFF');}
+bN.onclick=()=>{hubNarr=!hubNarr;localStorage.setItem('popmash-vr-narrator-hub',hubNarr?'1':'0');
+ paintHubBtns();if(hubNarr)hubSay('Narrator on.');};
+let hubRec=null;
+function hubStartRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR||hubRec)return;try{hubRec=new SR();hubRec.lang='en-CA';hubRec.continuous=true;
+  hubRec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)
+    if(e.results[i].isFinal)hubCommand(e.results[i][0].transcript);};
+  hubRec.onend=()=>{hubRec=null;if(hubVoice)setTimeout(hubStartRec,400);};
+  hubRec.onerror=()=>{};hubRec.start();}catch(e){hubRec=null;}}
+bV.onclick=()=>{hubVoice=!hubVoice;localStorage.setItem('popmash-vr-voice-hub',hubVoice?'1':'0');
+ paintHubBtns();if(hubVoice)hubStartRec();
+ else if(hubRec){try{hubRec.onend=null;hubRec.stop();}catch(e){}hubRec=null;}};
+paintHubBtns();hubUi.appendChild(bN);hubUi.appendChild(bV);
+if(hubVoice)hubStartRec();
+/* embedded game panel */
+const EMBED=['Konnect 4','Snake','Mines Sweeper','Just Sudoku','Krossword','Battleship','Crazy 8s','Kernal Pop','Kernal Blaster'];
+const gc=document.createElement('canvas');gc.width=1024;gc.height=768;
+const gtex=new THREE.CanvasTexture(gc);gtex.colorSpace=THREE.SRGBColorSpace;
+const gpanel=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.72),
+ new THREE.MeshBasicMaterial({map:gtex,transparent:true}));
+gpanel.position.set(0,1.8,-2.7);gpanel.visible=false;scene.add(gpanel);
+const gframe=new THREE.Mesh(new THREE.BoxGeometry(2.42,1.84,.06),
+ new THREE.MeshStandardMaterial({color:0x1a1a55,roughness:.4,metalness:.3}));
+gframe.position.set(0,1.8,-2.74);gframe.visible=false;scene.add(gframe);
+let curGame=null,G=null,lastTick=0;
+function closeGame(){curGame=null;G=null;gpanel.visible=false;gframe.visible=false;
+ hubSay('Pick a cabinet: ▶ PLAY HERE games open right here in VR. PORTAL games open their standalone VR page.');}
+function openGame(name){curGame=name;gpanel.visible=true;gframe.visible=true;
+ G=makeGame(name);hubSay(name+' — playing right here in the arcade. Trigger taps the panel. Squeeze or Y/B for menu, close game there.');drawGame();}
+const _launch=launch;
+launch=function(g){if(EMBED.includes(g[0])){openGame(g[0]);return;}
+ hubSay('Portal: opening '+g[0]+' standalone VR — the headset session restarts there.');_launch(g);};
+/* relabel cabinets */
+panels.forEach(p=>{const g=p.userData.game;const here=EMBED.includes(g[0]);
+ const c=p.material.map.image,x=c.getContext('2d');
+ x.fillStyle=here?'#18b957':'#7c3aed';x.beginPath();
+ if(x.roundRect)x.roundRect(66,520,380,72,36);else x.rect(66,520,380,72);x.fill();
+ x.fillStyle='#fff';x.textAlign='center';__fitLine(x,here?'▶ PLAY HERE':'🌀 PORTAL',340,'900',38);
+ x.fillText(here?'▶ PLAY HERE':'🌀 PORTAL',256,568);p.material.map.needsUpdate=true;});
+function hubCommand(raw){const t=String(raw).toLowerCase();
+ if(t.includes('close')){closeGame();return;}
+ if(t.includes('menu')){if(window.__vrMenu)window.__vrMenu();return;}
+ for(const n of EMBED)if(t.includes(n.toLowerCase().replace('kernal ','')))openGame(n);}
+/* ---- embedded game logic (canvas, click-driven, genuinely playable) ---- */
+function makeGame(name){const R=Math.random;
+ if(name==='Konnect 4')return{board:Array.from({length:6},()=>Array(7).fill(0)),over:false,msg:'Your turn — tap a column'};
+ if(name==='Snake')return{snake:[[7,7],[6,7],[5,7]],dir:[1,0],food:[11,7],score:0,over:false,acc:0,msg:'Tap arrows to steer'};
+ if(name==='Mines Sweeper'){const mine=Array.from({length:9},()=>Array(9).fill(false));
+  let placed=0;while(placed<10){const r=Math.floor(R()*9),c=Math.floor(R()*9);
+   if(!mine[r][c]){mine[r][c]=true;placed++;}}
+  return{mine,shown:Array.from({length:9},()=>Array(9).fill(false)),
+   flag:Array.from({length:9},()=>Array(9).fill(false)),flagMode:false,over:false,msg:'Tap a square to dig'};}
+ if(name==='Just Sudoku'){const sol='534678912672195348198342567859761423426853791713924856961537284287419635345286179';
+  const puz='530070000600195000098000060800060003400803001700020006060000280000419005000080079';
+  return{sol:[...sol].map(Number),grid:[...puz].map(Number),given:[...puz].map(ch=>ch!=='0'),
+   sel:0,mistakes:0,msg:'Tap a square, then a number'};}
+ if(name==='Krossword')return{rows:['HEART','EMBER','ABUSE','RESIN','TREND'],
+  clues:['Organ that pumps blood','Glowing coal in a fire','Mistreat, misuse','Sticky tree sap','Fashion direction'],
+  grid:Array.from({length:5},()=>Array(5).fill('')),sel:[0,0],dir:'A',msg:'Tap a square, then letters'};
+ if(name==='Battleship'){const mk=()=>{const ships=[],taken=new Set();
+   [4,3,3,2].forEach(len=>{let done=false;while(!done){const horiz=R()<.5,
+     r=Math.floor(R()*(horiz?8:8-len)),c=Math.floor(R()*(horiz?8-len:8));
+     const cells=[];for(let i=0;i<len;i++)cells.push([r+(horiz?0:i),c+(horiz?i:0)]);
+     if(cells.every(([a,b])=>!taken.has(a*8+b))){cells.forEach(([a,b])=>taken.add(a*8+b));
+       ships.push(cells);done=true;}}});return ships;};
+  return{enemy:mk(),mine:mk(),shots:new Set(),botShots:new Set(),over:false,msg:'Tap the enemy grid to fire'};}
+ if(name==='Crazy 8s'){const suits=['S','H','D','C'],ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  let deck=suits.flatMap(s=>ranks.map(r=>({s,r}))).sort(()=>R()-.5);
+  const hand=deck.splice(0,7),bot=deck.splice(0,7);let top=deck.pop();
+  while(top.r==='8'){deck.unshift(top);top=deck.pop();}
+  return{deck,hand,bot,top,suit:top.s,over:false,msg:'Tap a matching card, or DRAW'};}
+ if(name==='Kernal Pop')return{items:[],score:0,hearts:3,spawn:0,over:false,msg:'Tap popcorn to pop it! Avoid bombs'};
+ if(name==='Kernal Blaster')return{aliens:[],score:0,lives:3,spawn:0,over:false,msg:'Tap aliens to blast them before they land!'};
+ return{msg:''};}
+function gameClick(px,py){if(!curGame||!G)return;
+ const inR=(x,y,w,h)=>px>=x&&px<=x+w&&py>=y&&py<=y+h;
+ if(inR(824,16,184,64)){closeGame();return;}
+ if(inR(16,16,184,64)){openGame(curGame);return;}
+ const n=curGame;
+ if(n==='Konnect 4'&&!G.over){const c=Math.floor((px-232)/80);
+  if(c>=0&&c<7&&px>=232&&py>=150&&py<630){const drop=(col,p)=>{for(let r=5;r>=0;r--)
+    if(!G.board[r][col]){G.board[r][col]=p;return r;}return -1;};
+   const win=p=>{for(let r=0;r<6;r++)for(let c2=0;c2<7;c2++)
+     for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let k=0;
+      for(let i=0;i<4;i++){const rr=r+dr*i,cc=c2+dc*i;
+       if(G.board[rr]&&G.board[rr][cc]===p)k++;}if(k===4)return true;}return false;};
+   if(drop(c,1)<0){G.msg='Column full — pick another';}
+   else if(win(1)){G.over=true;G.msg='🎉 Four in a row — you win! Tap NEW';hubSay(G.msg);}
+   else{const opts=[0,1,2,3,4,5,6].filter(x=>!G.board[0][x]);
+    drop(opts[Math.floor(Math.random()*opts.length)],2);
+    if(win(2)){G.over=true;G.msg='Bot gets four — bot wins. Tap NEW';hubSay(G.msg);}
+    else G.msg='Your turn — tap a column';}}}
+ if(n==='Snake'){const dirs=[[462,640,0,-1],[462,700,0,1],[402,670,-1,0],[522,670,1,0]];
+  for(const[bx,by,dx,dy]of dirs)if(inR(bx,by,56,56)&&!(dx===-G.dir[0]&&dy===-G.dir[1]))G.dir=[dx,dy];
+  if(G.over&&inR(412,330,200,70))openGame(n);}
+ if(n==='Mines Sweeper'){if(inR(720,150,260,64)){G.flagMode=!G.flagMode;
+   G.msg=G.flagMode?'Flag mode — tap to flag':'Dig mode — tap to dig';}
+  const c=Math.floor((px-92)/64),r=Math.floor((py-150)/64);
+  if(!G.over&&c>=0&&c<9&&r>=0&&r<9&&px>=92&&py>=150){
+   if(G.flagMode){if(!G.shown[r][c])G.flag[r][c]=!G.flag[r][c];}
+   else if(G.flag[r][c]){}
+   else if(G.mine[r][c]){G.over=true;G.shown[r][c]=true;G.msg='💥 Boom! Mine. Tap NEW';hubSay(G.msg);}
+   else{const cnt=(a,b)=>{let k=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)
+      if(G.mine[a+dr]&&G.mine[a+dr][b+dc])k++;return k;};
+    const stack=[[r,c]];while(stack.length){const[a,b]=stack.pop();
+     if(G.shown[a][b]||G.flag[a][b])continue;G.shown[a][b]=true;
+     if(cnt(a,b)===0)for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+       const aa=a+dr,bb=b+dc;if(aa>=0&&aa<9&&bb>=0&&bb<9)stack.push([aa,bb]);}}
+    let safe=0;for(let a=0;a<9;a++)for(let b=0;b<9;b++)if(G.shown[a][b]&&!G.mine[a][b])safe++;
+    G.msg=safe===71?'🎉 Field cleared! Tap NEW':(71-safe)+' safe squares left';
+    if(safe===71){G.over=true;hubSay(G.msg);}}}}
+ if(n==='Just Sudoku'){const c=Math.floor((px-92)/64),r=Math.floor((py-150)/64);
+  if(c>=0&&c<9&&r>=0&&r<9&&px>=92&&py>=150)G.sel=r*9+c;
+  for(let i=1;i<=9;i++){const bx=720+((i-1)%3)*88,by=150+Math.floor((i-1)/3)*88;
+   if(inR(bx,by,80,80)&&!G.given[G.sel]){G.grid[G.sel]=i;
+     if(String(i)!==String(G.sol[G.sel])){G.mistakes++;G.msg='✗ Not that one — mistakes '+G.mistakes;}
+     else G.msg=G.grid.every((v,j)=>v===G.sol[j])?'🎉 Solved! Tap NEW':'✓ Nice — keep going';
+     if(G.msg.startsWith('🎉'))hubSay(G.msg);}}
+  if(inR(720,430,256,64)&&!G.given[G.sel])G.grid[G.sel]=0;}
+ if(n==='Krossword'){const c=Math.floor((px-92)/84),r=Math.floor((py-150)/84);
+  if(c>=0&&c<5&&r>=0&&r<5&&px>=92&&py>=150){if(G.sel[0]===r&&G.sel[1]===c)G.dir=G.dir==='A'?'D':'A';G.sel=[r,c];}
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((L,i)=>{
+   const bx=560+(i%6)*72,by=150+Math.floor(i/6)*72;
+   if(inR(bx,by,66,66)){G.grid[G.sel[0]][G.sel[1]]=L;
+     if(G.dir==='A')G.sel[1]=Math.min(4,G.sel[1]+1);else G.sel[0]=Math.min(4,G.sel[0]+1);
+     const done=G.grid.every((row,ri)=>row.join('')===G.rows[ri]);
+     G.msg=done?'🎉 Solved! Tap NEW':'Clue: '+G.clues[G.dir==='A'?G.sel[0]:G.sel[1]];
+     if(done)hubSay(G.msg);}});
+  if(inR(560,520,200,60)){G.dir=G.dir==='A'?'D':'A';
+   G.msg=(G.dir==='A'?'Across: ':'Down: ')+G.clues[G.dir==='A'?G.sel[0]:G.sel[1]];}}
+ if(n==='Battleship'&&!G.over){const c=Math.floor((px-92)/64),r=Math.floor((py-150)/64);
+  if(c>=0&&c<8&&r>=0&&r<8&&px>=92&&py>=150&&!G.shots.has(r*8+c)){
+   G.shots.add(r*8+c);
+   const hit=G.enemy.flat().some(([a,b])=>a===r&&b===c);
+   const sunk=G.enemy.every(ship=>ship.every(([a,b])=>G.shots.has(a*8+b)));
+   if(sunk){G.over=true;G.msg='🏆 You win! Fleet sunk. Tap NEW';hubSay(G.msg);}
+   else{let br,bc;do{br=Math.floor(Math.random()*8);bc=Math.floor(Math.random()*8);}
+     while(G.botShots.has(br*8+bc));G.botShots.add(br*8+bc);
+     const bhit=G.mine.flat().some(([a,b])=>a===br&&b===bc);
+     const bsunk=G.mine.every(ship=>ship.every(([a,b])=>G.botShots.has(a*8+b)));
+     if(bsunk){G.over=true;G.msg='💀 Bot wins — your fleet is sunk. Tap NEW';hubSay(G.msg);}
+     else G.msg=(hit?'💥 Hit! ':'Miss. ')+(bhit?'Bot hit you! ':'Bot missed. ')+'Your shot';}}}
+ if(n==='Crazy 8s'&&!G.over){const SYM={S:'♠',H:'♥',D:'♦',C:'♣'};
+  const playable=c=>c.r==='8'||c.s===G.suit||c.r===G.top.r;
+  const botTurn=()=>{const i=G.bot.findIndex(playable);
+   if(i>=0){G.top=G.bot.splice(i,1)[0];G.suit=G.top.s;
+     if(!G.bot.length){G.over=true;G.msg='🤖 Bot wins. Tap NEW';hubSay(G.msg);return;}
+     G.msg='Bot played '+G.top.r+SYM[G.top.s]+' — your turn';}
+   else if(G.deck.length){G.bot.push(G.deck.pop());G.msg='Bot drew — your turn';}
+   else G.msg='Your turn';};
+  if(inR(760,300,200,120)){if(G.deck.length)G.hand.push(G.deck.pop());
+    G.msg='You drew — tap a card or PASS';}
+  else if(inR(760,450,200,80)){botTurn();}
+  else{G.hand.forEach((card,i)=>{const bx=60+i*92;
+    if(inR(bx,560,86,130)){if(!playable(card)){G.msg='No match — need '+SYM[G.suit]+' or '+G.top.r+' (8 wild)';}
+      else{G.top=G.hand.splice(i,1)[0];G.suit=G.top.s;
+       if(!G.hand.length){G.over=true;G.msg='🎉 You win! Tap NEW';hubSay(G.msg);}
+       else botTurn();}}});}}
+ if(n==='Kernal Pop'&&!G.over){for(const it of[...G.items]){
+   if(Math.hypot(px-it.x,py-it.y)<46){G.items=G.items.filter(x=>x!==it);
+     if(it.kind==='bomb'){G.hearts--;G.msg='💣 Boom! Hearts '+G.hearts;
+       if(G.hearts<=0){G.over=true;G.msg='💥 Game over! Score '+G.score+' — tap NEW';hubSay(G.msg);}}
+     else{G.score+=10;G.msg='🍿 Popped! Score '+G.score;}}}}
+ if(n==='Kernal Blaster'&&!G.over){for(const a of[...G.aliens]){
+   if(Math.hypot(px-a.x,py-a.y)<48){G.aliens=G.aliens.filter(x=>x!==a);
+     G.score+=10;G.msg='💥 Blasted! Score '+G.score;}}}
+ drawGame();}
+function tickGame(dt){if(!curGame||!G||G.over)return;
+ if(curGame==='Snake'){G.acc+=dt;if(G.acc>.22){G.acc=0;
+   const head=[G.snake[0][0]+G.dir[0],G.snake[0][1]+G.dir[1]];
+   if(head[0]<0||head[0]>14||head[1]<0||head[1]>14||
+      G.snake.some(s=>s[0]===head[0]&&s[1]===head[1])){
+     G.over=true;G.msg='💀 Game over! Score '+G.score+' — tap NEW';hubSay(G.msg);}
+   else{G.snake.unshift(head);
+     if(head[0]===G.food[0]&&head[1]===G.food[1]){G.score++;
+       G.food=[Math.floor(Math.random()*15),Math.floor(Math.random()*15)];
+       G.msg='🍿 Yum! Score '+G.score;}
+     else G.snake.pop();}drawGame();}}
+ if(curGame==='Kernal Pop'){G.spawn-=dt;
+   if(G.spawn<=0){G.spawn=.8;G.items.push({x:80+Math.random()*864,y:120,
+     vy:90+Math.random()*80,kind:Math.random()<.22?'bomb':'pop'});}
+   for(const it of[...G.items]){it.y+=it.vy*dt;
+     if(it.y>720){G.items=G.items.filter(x=>x!==it);
+       if(it.kind==='pop'){G.hearts--;G.msg='Missed! Hearts '+G.hearts;
+         if(G.hearts<=0){G.over=true;G.msg='💥 Game over! Score '+G.score+' — tap NEW';hubSay(G.msg);}}}}
+   drawGame();}
+ if(curGame==='Kernal Blaster'){G.spawn-=dt;
+   if(G.spawn<=0){G.spawn=1.1;G.aliens.push({x:80+Math.random()*864,y:120,vy:55+Math.random()*50});}
+   for(const a of[...G.aliens]){a.y+=a.vy*dt;
+     if(a.y>720){G.aliens=G.aliens.filter(x=>x!==a);G.lives--;
+       G.msg='Alien landed! Lives '+G.lives;
+       if(G.lives<=0){G.over=true;G.msg='💥 Game over! Score '+G.score+' — tap NEW';hubSay(G.msg);}}}
+   drawGame();}}
+function drawGame(){if(!curGame||!G)return;const x=gc.getContext('2d');
+ x.clearRect(0,0,1024,768);x.fillStyle='rgba(10,10,44,.97)';x.fillRect(0,0,1024,768);
+ x.strokeStyle='#ffd23c';x.lineWidth=6;x.strokeRect(6,6,1012,756);
+ x.textAlign='center';x.textBaseline='middle';
+ const btn=(bx,by,w,h,label,bg)=>{x.fillStyle=bg||'#1e1e46';x.beginPath();
+   if(x.roundRect)x.roundRect(bx,by,w,h,18);else x.rect(bx,by,w,h);x.fill();
+   x.strokeStyle='#ffd23c';x.lineWidth=3;x.stroke();x.fillStyle='#fff';
+   __fitLine(x,label,w-24,'900',36);x.fillText(label,bx+w/2,by+h/2);};
+ btn(16,16,184,64,'↻ NEW');btn(824,16,184,64,'✖ CLOSE','#5b1030');
+ x.fillStyle='#fff';__fitLine(x,curGame.toUpperCase(),560,'900',52);
+ x.fillText(curGame.toUpperCase(),512,50);
+ x.fillStyle='#ffd23c';__drawWrapped(x,G.msg||'',512,112,940,56,'800',36);
+ const cell=(bx,by,s,bg,txt,fg)=>{x.fillStyle=bg;x.beginPath();
+   if(x.roundRect)x.roundRect(bx+2,by+2,s-4,s-4,10);else x.rect(bx+2,by+2,s-4,s-4);x.fill();
+   if(txt){x.fillStyle=fg||'#fff';__fitLine(x,txt,s-14,'900',Math.round(s*.5));
+     x.fillText(txt,bx+s/2,by+s/2+2);}};
+ const n=curGame;
+ if(n==='Konnect 4')for(let r=0;r<6;r++)for(let c=0;c<7;c++)
+   cell(232+c*80,150+r*80,80,'#172554',G.board[r][c]?(G.board[r][c]===1?'🍿':'🍬'):'');
+ if(n==='Snake'){for(let r=0;r<15;r++)for(let c=0;c<15;c++)
+   cell(242+c*36,150+r*36,36,(r+c)%2?'#14532d':'#166534','');
+  cell(242+G.food[0]*36,150+G.food[1]*36,36,'#14532d','🍿');
+  G.snake.forEach((s,i)=>cell(242+s[0]*36,150+s[1]*36,36,i?'#22c55e':'#bbf7d0',''));
+  btn(462,640,56,56,'▲');btn(462,700,56,56,'▼');btn(402,670,56,56,'◀');btn(522,670,56,56,'▶');}
+ if(n==='Mines Sweeper'){btn(720,150,260,64,G.flagMode?'🚩 FLAG ON':'⛏ DIG MODE');
+  const cnt=(a,b)=>{let k=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)
+    if(G.mine[a+dr]&&G.mine[a+dr][b+dc])k++;return k;};
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++)
+   cell(92+c*64,150+r*64,64,G.shown[r][c]?'#e2e8f0':'#334155',
+     G.shown[r][c]?(G.mine[r][c]?'💣':(cnt(r,c)||'')):(G.flag[r][c]?'🚩':''),
+     '#0f172a');}
+ if(n==='Just Sudoku'){for(let r=0;r<9;r++)for(let c=0;c<9;c++){const i=r*9+c;
+   cell(92+c*64,150+r*64,64,i===G.sel?'#facc15':(G.given[i]?'#cbd5e1':'#f8fafc'),
+     G.grid[i]||'',G.grid[i]&&G.grid[i]!==G.sol[i]?'#dc2626':'#0f172a');}
+  for(let i=1;i<=9;i++)btn(720+((i-1)%3)*88,150+Math.floor((i-1)/3)*88,80,80,String(i));
+  btn(720,430,256,64,'⌫ ERASE');}
+ if(n==='Krossword'){for(let r=0;r<5;r++)for(let c=0;c<5;c++)
+   cell(92+c*84,150+r*84,84,G.sel[0]===r&&G.sel[1]===c?'#facc15':'#f8fafc',
+     G.grid[r][c],'#0f172a');
+  x.fillStyle='#e2e8f0';__drawWrapped(x,'Clue: '+G.clues[G.dir==='A'?G.sel[0]:G.sel[1]],
+    302,620,420,90,'700',34);
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((L,i)=>
+   btn(560+(i%6)*72,150+Math.floor(i/6)*72,66,66,L));
+  btn(560,520,200,60,G.dir==='A'?'➡ ACROSS':'⬇ DOWN');}
+ if(n==='Battleship'){x.fillStyle='#bae6fd';x.font='800 32px system-ui';
+  x.fillText('ENEMY — tap to fire',348,140);x.fillText('YOUR FLEET',788,140);
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+   const shot=G.shots.has(r*8+c),hit=G.enemy.flat().some(([a,b])=>a===r&&b===c);
+   cell(92+c*64,160+r*64,64,shot?(hit?'#dc2626':'#164e63'):'#0c4a6e',shot?(hit?'💥':'·'):'');
+   const bs=G.botShots.has(r*8+c),ship=G.mine.flat().some(([a,b])=>a===r&&b===c);
+   cell(604+c*46,160+r*46,46,bs?(ship?'#dc2626':'#164e63'):(ship?'#14532d':'#0c4a6e'),
+     bs?(ship?'💥':'·'):(ship?'🍿':''));}}
+ if(n==='Crazy 8s'){const SYM={S:'♠',H:'♥',D:'♦',C:'♣'};
+  x.fillStyle='#e2e8f0';x.font='800 34px system-ui';
+  x.fillText('Bot cards: '+G.bot.length,512,180);
+  cell(462,240,110,'#fffdf5',G.top.r+SYM[G.top.s],(G.top.s==='H'||G.top.s==='D')?'#dc2626':'#111');
+  x.fillStyle='#ffd23c';x.font='800 32px system-ui';
+  x.fillText('Suit: '+SYM[G.suit],512,400);
+  btn(760,300,200,120,'🂠 DRAW');btn(760,450,200,80,'PASS');
+  G.hand.forEach((card,i)=>{const bx=60+i*92;
+    x.fillStyle='#fffdf5';x.beginPath();
+    if(x.roundRect)x.roundRect(bx,560,86,130,14);else x.rect(bx,560,86,130);x.fill();
+    x.fillStyle=(card.s==='H'||card.s==='D')?'#dc2626':'#111';
+    __fitLine(x,card.r+SYM[card.s],76,'900',44);x.fillText(card.r+SYM[card.s],bx+43,625);});}
+ if(n==='Kernal Pop'){x.fillStyle='#fff';x.font='900 40px system-ui';
+  x.fillText('⭐ '+G.score+'   '+'❤️'.repeat(Math.max(0,G.hearts)),512,165);
+  for(const it of G.items){x.font='72px system-ui';
+    x.fillText(it.kind==='bomb'?'💣':'🍿',it.x,it.y);}}
+ if(n==='Kernal Blaster'){x.fillStyle='#fff';x.font='900 40px system-ui';
+  x.fillText('⭐ '+G.score+'   '+'❤️'.repeat(Math.max(0,G.lives)),512,165);
+  x.font='80px system-ui';x.fillText('🚀',512,715);
+  for(const a of G.aliens){x.font='72px system-ui';x.fillText('👽',a.x,a.y);}}
+ gtex.needsUpdate=true;}
+/* panel clicks: controller trigger + mouse */
+[0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
+ ctl.addEventListener('selectstart',()=>{if(!gpanel.visible)return;
+  const m=new THREE.Matrix4();m.identity().extractRotation(ctl.matrixWorld);
+  const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+    new THREE.Vector3(0,0,-1).applyMatrix4(m));
+  const hit=rc.intersectObject(gpanel,false)[0];
+  if(hit&&hit.uv)gameClick(hit.uv.x*1024,(1-hit.uv.y)*768);});});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(renderer.xr.isPresenting||!gpanel.visible)return;
+ const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ raycaster.setFromCamera(mouse,camera);
+ const hit=raycaster.intersectObject(gpanel,false)[0];
+ if(hit&&hit.uv)gameClick(hit.uv.x*1024,(1-hit.uv.y)*768);});
+/* tick embedded games from the render loop via interval (XR-safe) */
+setInterval(()=>{const now=performance.now();
+ const dt=Math.min(.05,(now-(lastTick||now))/1000);lastTick=now;tickGame(dt);},50);
+hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here without leaving VR. 🌀 PORTAL cabinets open standalone VR.');
+/* --- collapsible menu + tutorial + locomotion --- */
+(function(){
+ const SLUG='hub',MOVE=true;
+ const MK='popmash-vr-menu-'+SLUG,TK='popmash-vr-tutorial-'+SLUG,LK='popmash-vr-loco-'+SLUG,SK='popmash-vr-sound-'+SLUG;
+ let menuOpen=localStorage.getItem(MK)==='1';
+ let loco=localStorage.getItem(LK)||'smooth'; // smooth|fly|teleport
+ let soundOn=localStorage.getItem(SK)!=='0';
+ let openCat=localStorage.getItem(MK+'-cat')||'Play';
+ const rig0=rig.position.clone();
+ // tuck scattered narrator/voice panels into the menu
+ scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&
+   Math.abs(o.geometry.parameters.width-.95)<.01&&Math.abs(o.geometry.parameters.height-.22)<.01)o.visible=false;});
+ function domBtn(txt){return [...document.querySelectorAll('#ui button')]
+   .find(b=>b.textContent.includes(txt));}
+ function narrState(){const b=domBtn('Narrator');return b&&b.textContent.includes('ON');}
+ function voiceState(){const b=domBtn('Voice');return b&&b.textContent.includes('ON');}
+ function playAction(){const b=document.getElementById('new')||document.getElementById('action')||
+   document.getElementById('start')||document.getElementById('play');if(b)b.click();}
+ // menu canvas
+ const mc=document.createElement('canvas');mc.width=900;mc.height=1100;
+ const mtex=new THREE.CanvasTexture(mc);mtex.colorSpace=THREE.SRGBColorSpace;
+ const menu=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.28),
+   new THREE.MeshBasicMaterial({map:mtex,transparent:true}));
+ menu.position.set(-1.55,1.75,-1.8);menu.rotation.y=.55;menu.visible=menuOpen;scene.add(menu);
+ let hits=[];
+ function row(x,y,w,h,label,fn,opts){opts=opts||{};
+   x.fillStyle=opts.bg||'rgba(30,30,70,.95)';x.beginPath();
+   if(x.roundRect)x.roundRect(40,y,w,h,22);else x.rect(40,y,w,h);x.fill();
+   x.strokeStyle=opts.border||'#ffd23c';x.lineWidth=3;x.stroke();
+   x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';
+   __fitLine(x,label,w-50,'800',44);x.fillText(label,70,y+h/2);
+   if(fn)hits.push({x:40,y:y,w:w,h:h,fn:fn});return y+h+14;}
+ function drawMenu(){const x=mc.getContext('2d');hits=[];
+   x.clearRect(0,0,900,1100);x.fillStyle='rgba(8,8,38,.96)';x.beginPath();
+   if(x.roundRect)x.roundRect(6,6,888,1088,36);else x.rect(6,6,888,1088);x.fill();
+   x.strokeStyle='#ff2d96';x.lineWidth=7;x.stroke();
+   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+   __fitLine(x,'🍿 MENU',800,'900',62);x.fillText('🍿 MENU',450,62);
+   x.font='700 30px system-ui';x.fillStyle='#cbd5e1';
+   x.fillText('Squeeze or Y / B button opens + closes this menu',450,112);
+   let y=145;
+   const cats={
+    '▶ Play':[['✖ Close current game',()=>{closeGame();setMenu(false);}],
+      ['↻ Restart current game',()=>{if(curGame)openGame(curGame);setMenu(false);}],
+      ['✖ Close menu',()=>setMenu(false)]],
+    '⚙ Settings':[
+      ['🧭 Move mode: '+(MOVE?loco:'fixed (comfortable)'),()=>{if(!MOVE)return;
+        loco=loco==='smooth'?'fly':loco==='fly'?'teleport':'smooth';
+        localStorage.setItem(LK,loco);drawMenu();}],
+      ['⌂ Reset my position',()=>{rig.position.copy(rig0);rig.rotation.y=0;}],
+      ['🔊 Sound: '+(soundOn?'ON':'OFF'),()=>{soundOn=!soundOn;
+        localStorage.setItem(SK,soundOn?'1':'0');
+        try{if(typeof AC!=='undefined'&&AC){soundOn?AC.resume():AC.suspend();}}catch(e){}
+        drawMenu();}]],
+    '🎤 Voice':[
+      ['🔊 Narrator: '+(narrState()?'ON':'OFF'),()=>{const b=domBtn('Narrator');if(b)b.click();drawMenu();}],
+      ['🎤 Voice commands: '+(voiceState()?'ON':'OFF'),()=>{const b=domBtn('Voice');if(b)b.click();drawMenu();}]],
+    '❓ Help':[
+      ['🎓 Tutorial (step by step)',()=>{setMenu(false);showTut(0);}],
+      ['👋 How to play',()=>{setMenu(false);showTut(0);}]]};
+   for(const cat in cats){const open=openCat===cat;
+     y=row(x,y,820,86,(open?'▾ ':'▸ ')+cat,()=>{
+       openCat=open?'':cat;localStorage.setItem(MK+'-cat',openCat);drawMenu();},
+       {bg:open?'rgba(120,20,80,.95)':'rgba(30,30,70,.95)'});
+     if(open)for(const [label,fn] of cats[cat])y=row(x,y,820,78,'    '+label,fn);}
+   mtex.needsUpdate=true;}
+ function setMenu(on){menuOpen=on;menu.visible=on;localStorage.setItem(MK,on?'1':'0');
+   if(on)drawMenu();}
+ // tutorial / welcome panel
+ const STEPS=[["\ud83d\udc4b Welcome to PopMash VR!", "This is your arcade room. Cabinets marked PLAY HERE play right here without leaving VR. PORTAL cabinets open a standalone VR page \u2014 the headset session restarts there, because Quest ends WebXR when a page changes."], ["\ud83c\udfae Controls", "Point a controller at a cabinet and pull the trigger. In a game, trigger taps the panel. Left thumbstick moves, right thumbstick snap-turns. Move modes \u2014 smooth, fly, teleport steps \u2014 are in Settings. No forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip or press Y / B for the menu: Play, Settings, Voice and Help expand and collapse. The Quest system menu button is reserved by the headset."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice on in the Voice menu, remembered on this device. Say a game name, close game, or menu. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done, pick a cabinet, and play. Reopen this tutorial from Help any time."]];
+ const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
+ const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
+ const tut=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.17),
+   new THREE.MeshBasicMaterial({map:ttex,transparent:true}));
+ tut.position.set(0,1.85,-2.1);tut.visible=false;scene.add(tut);
+ let step=0,thits=[];
+ function drawTut(){const x=tc.getContext('2d');thits=[];
+   x.clearRect(0,0,1100,760);x.fillStyle='rgba(8,8,38,.97)';x.beginPath();
+   if(x.roundRect)x.roundRect(6,6,1088,748,36);else x.rect(6,6,1088,748);x.fill();
+   x.strokeStyle='#ffd23c';x.lineWidth=7;x.stroke();
+   x.fillStyle='#ffd23c';x.textAlign='center';x.textBaseline='middle';
+   __fitLine(x,STEPS[step][0],980,'900',58);x.fillText(STEPS[step][0],550,80);
+   x.fillStyle='#fff';__drawWrapped(x,STEPS[step][1],550,330,940,360,'700',46);
+   x.fillStyle='#94a3b8';x.font='700 32px system-ui';
+   x.fillText('Step '+(step+1)+' of '+STEPS.length,550,545);
+   const btn=(bx,label,fn)=>{x.fillStyle='rgba(30,30,70,.95)';x.beginPath();
+     if(x.roundRect)x.roundRect(bx,610,300,100,26);else x.rect(bx,610,300,100);x.fill();
+     x.strokeStyle='#ffd23c';x.lineWidth=4;x.stroke();x.fillStyle='#fff';
+     __fitLine(x,label,260,'900',44);x.fillText(label,bx+150,662);
+     thits.push({x:bx,y:610,w:300,h:100,fn:fn});};
+   if(step>0)btn(50,'◀ Back',()=>showTut(step-1));
+   btn(400,'✖ Skip',endTut);
+   btn(750,step===STEPS.length-1?'✔ Done':'Next ▶',
+     ()=>step===STEPS.length-1?endTut():showTut(step+1));
+   ttex.needsUpdate=true;}
+ function showTut(n){step=Math.max(0,Math.min(STEPS.length-1,n));tut.visible=true;drawTut();
+   if(window.__vrSay)window.__vrSay(STEPS[step][0]+'. '+STEPS[step][1]);}
+ function endTut(){tut.visible=false;localStorage.setItem(TK,'1');}
+ window.__vrTutorial=()=>showTut(0);
+ window.__vrMenu=()=>setMenu(!menuOpen);
+ if(localStorage.getItem(TK)!=='1')showTut(0);
+ drawMenu();
+ // DOM menu button too
+ const ui=document.getElementById('ui');
+ if(ui){const b=document.createElement('button');b.className='alt';
+   b.textContent='🍿 Menu + Tutorial';b.onclick=()=>setMenu(!menuOpen);ui.appendChild(b);}
+ // clicks on menu/tutorial via controller trigger (UV)
+ [0,1].forEach(i=>{try{const ctl=renderer.xr.getController(i);
+  ctl.addEventListener('selectstart',()=>{
+   const m=new THREE.Matrix4();m.identity().extractRotation(ctl.matrixWorld);
+   const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+     new THREE.Vector3(0,0,-1).applyMatrix4(m));
+   const targets=[];if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
+   const hit=rc.intersectObjects(targets,false)[0];if(!hit||!hit.uv)return;
+   const isMenu=hit.object===menu;
+   const px=hit.uv.x*(isMenu?900:1100),py=(1-hit.uv.y)*(isMenu?1100:760);
+   const list=isMenu?hits:thits;
+   const b=list.find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
+   if(b)b.fn();});}catch(e){}});
+ // locomotion + menu button polling (squeeze / Y-B; Quest system menu button is reserved)
+ let prevBtn={},snapCool=0,teleCool=0;
+ setInterval(()=>{const s=renderer.xr.getSession&&renderer.xr.getSession();if(!s)return;
+   snapCool=Math.max(0,snapCool-50);teleCool=Math.max(0,teleCool-50);
+   for(const src of s.inputSources){if(!src.gamepad)continue;
+     const gp=src.gamepad,ax=gp.axes.length>=4?gp.axes[2]:gp.axes[0]||0,
+           ay=gp.axes.length>=4?gp.axes[3]:gp.axes[1]||0;
+     const key=src.handedness;
+     const menuBtn=!!(gp.buttons[1]&&gp.buttons[1].pressed)||
+                   !!(gp.buttons[5]&&gp.buttons[5].pressed);
+     if(menuBtn&&!prevBtn[key])setMenu(!menuOpen);
+     prevBtn[key]=menuBtn;
+     if(!MOVE)continue;
+     const yaw=new THREE.Euler().setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
+     const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+     const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+     if(src.handedness==='left'&&(Math.abs(ax)>.18||Math.abs(ay)>.18)){
+       if(loco==='teleport'){if(teleCool<=0){teleCool=450;
+         rig.position.addScaledVector(fwd,-Math.sign(ay)*1.2)
+                     .addScaledVector(right,Math.sign(ax)*1.2);}}
+       else{const sp=.055;
+         rig.position.addScaledVector(fwd,-ay*sp).addScaledVector(right,ax*sp);}
+       rig.position.x=Math.max(-2.6,Math.min(2.6,rig.position.x));
+       rig.position.z=Math.max(-1.6,Math.min(2.2,rig.position.z));}
+     if(src.handedness==='right'){
+       if(Math.abs(ax)>.65&&snapCool<=0){snapCool=400;rig.rotation.y-=Math.sign(ax)*Math.PI/6;}
+       if(loco==='fly'&&Math.abs(ay)>.2)
+         rig.position.y=Math.max(-.6,Math.min(1.4,rig.position.y-ay*.045));}
+   }},50);
+})();
 </script></body></html>
