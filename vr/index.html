@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PopMash VR Arcade — Pop in. Play free.</title><meta name="description" content="Step into the PopMash VR arcade and pick from 13 free games.">
-<meta property="og:title" content="PopMash VR Arcade"><meta property="og:description" content="13 free games in a VR arcade. Pop in. Play free."><meta property="og:image" content="https://popmash.pages.dev/og-card.png">
+<title>PopMash VR Arcade — Pop in. Play free.</title><meta name="description" content="Step into the PopMash VR arcade — 13 free games, every one immersive VR.">
+<meta property="og:title" content="PopMash VR Arcade"><meta property="og:description" content="13 free games in a VR arcade — every one immersive VR. Pop in. Play free."><meta property="og:image" content="https://popmash.pages.dev/og-card.png">
 <link rel="icon" href="../icon-192.png"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#070826;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #scene{position:fixed;inset:0}canvas{display:block}
@@ -10,25 +10,26 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #enter{background:linear-gradient(180deg,#ffe066,#f5a623);color:#241a00;box-shadow:0 0 28px rgba(255,210,60,.55)}#enter:disabled{opacity:.55}
 #status{font-size:14px;opacity:.9;text-align:center;max-width:720px}
 #games{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:980px;max-height:28vh;overflow:auto;padding:2px}
+#games a.flat{opacity:.65;font-size:12px;padding:8px 9px}
 #games a{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:999px;font-weight:750;font-size:14px}
 #home{position:fixed;top:12px;left:12px;z-index:6;background:rgba(10,12,40,.8);color:#ffd23c;border:1px solid #ffd23c;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:900}
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.0.0</div>
-<div id="ui"><h1>POPMASH <span class="gold">VR ARCADE</span></h1><div class="sub">13 free games around you. Point your controller, pull the trigger, play.</div>
-<button id="enter" disabled>Checking VR…</button><div id="status">Drag to look around in preview. Tap a game panel, or use the list below.</div><nav id="games" aria-label="All games"></nav></div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.0.1</div>
+<div id="ui"><h1>POPMASH <span class="gold">VR ARCADE</span></h1><div class="sub">13 free games around you — every one immersive VR. Point your controller, pull the trigger, play.</div>
+<button id="enter" disabled>Checking VR…</button><div id="status">Drag to look around in preview. Tap a cabinet to open its VR version, or use the list below — 2D links open the flat version.</div><nav id="games" aria-label="All games"></nav></div>
 <script>
 const GAMES=[
-["Crib Clash","🃏","https://cribclash.pages.dev/?src=popmash-vr","#ff2d96"],["Kernal Euker","♠️","https://kernaleuker.pages.dev/?src=popmash-vr","#7c4dff"],
-["Crazy 8s","8️⃣","https://popmashcrazy8s.pages.dev/?src=popmash-vr","#ff8c00"],["LuminaChess","♟️","https://luminachess.pages.dev/?src=popmash-vr","#00dcff"],
-["Konnect 4","🔴","https://kernalkonnect4.pages.dev/?src=popmash-vr","#ffd23c"],["Battleship","🚢","https://popmashbattleship.pages.dev/?src=popmash-vr","#2196f3"],
-["Snake","🐍","https://kernalsnake.pages.dev/?src=popmash-vr","#00e676"],["Kernal Pop","🍿","https://kernalpop.pages.dev/?src=popmash-vr","#ffea00"],
-["Kernal Blaster","🚀","https://kernalblaster.pages.dev/?src=popmash-vr","#ff5252"],["Kernal Keep","🏰","https://popmash.pages.dev/kernal-keep/?src=popmash-vr","#b388ff"],
-["Krossword","🔤","https://kernalkrossword.pages.dev/?src=popmash-vr","#69f0ae"],["Just Sudoku","🔢","https://justsudoku.pages.dev/?src=popmash-vr","#40c4ff"],
-["Mines Sweeper","💣","https://kernalminessweeper.pages.dev/?src=popmash-vr","#ffab40"]];
+["Crib Clash","🃏","https://cribclash.pages.dev/vr/?src=popmash-vr","#ff2d96","https://cribclash.pages.dev/?src=popmash-vr"],["Kernal Euker","♠️","https://kernaleuker.pages.dev/vr/?src=popmash-vr","#7c4dff","https://kernaleuker.pages.dev/?src=popmash-vr"],
+["Crazy 8s","8️⃣","https://popmashcrazy8s.pages.dev/vr/?src=popmash-vr","#ff8c00","https://popmashcrazy8s.pages.dev/?src=popmash-vr"],["LuminaChess","♟️","https://luminachess.pages.dev/vr/?src=popmash-vr","#00dcff","https://luminachess.pages.dev/?src=popmash-vr"],
+["Konnect 4","🔴","https://kernalkonnect4.pages.dev/vr/?src=popmash-vr","#ffd23c","https://kernalkonnect4.pages.dev/?src=popmash-vr"],["Battleship","🚢","https://popmashbattleship.pages.dev/vr/?src=popmash-vr","#2196f3","https://popmashbattleship.pages.dev/?src=popmash-vr"],
+["Snake","🐍","https://kernalsnake.pages.dev/vr/?src=popmash-vr","#00e676","https://kernalsnake.pages.dev/?src=popmash-vr"],["Kernal Pop","🍿","https://kernalpop.pages.dev/vr/?src=popmash-vr","#ffea00","https://kernalpop.pages.dev/?src=popmash-vr"],
+["Kernal Blaster","🚀","https://kernalblaster.pages.dev/vr/?src=popmash-vr","#ff5252","https://kernalblaster.pages.dev/?src=popmash-vr"],["Kernal Keep","🏰","https://popmash.pages.dev/kernal-keep/vr/?src=popmash-vr","#b388ff","https://popmash.pages.dev/kernal-keep/?src=popmash-vr"],
+["Krossword","🔤","https://kernalkrossword.pages.dev/vr/?src=popmash-vr","#69f0ae","https://kernalkrossword.pages.dev/?src=popmash-vr"],["Just Sudoku","🔢","https://justsudoku.pages.dev/vr/?src=popmash-vr","#40c4ff","https://justsudoku.pages.dev/?src=popmash-vr"],
+["Mines Sweeper","💣","https://kernalminessweeper.pages.dev/vr/?src=popmash-vr","#ffab40","https://kernalminessweeper.pages.dev/?src=popmash-vr"]];
 const nav=document.getElementById('games');
-GAMES.forEach(g=>{const a=document.createElement('a');a.href=g[2];a.textContent=g[1]+' '+g[0];nav.appendChild(a)});
+GAMES.forEach(g=>{const a=document.createElement('a');a.href=g[2];a.textContent=g[1]+' '+g[0]+' VR';nav.appendChild(a);const f=document.createElement('a');f.href=g[4];f.className='flat';f.textContent=g[0]+' 2D';f.title='Play '+g[0]+' flat (2D)';nav.appendChild(f)});
 window.__GAMES=GAMES;
 </script>
 <script type="module">
@@ -56,7 +57,7 @@ function panelTexture(g){const c=document.createElement('canvas');c.width=512;c.
 const grad=x.createLinearGradient(0,0,0,640);grad.addColorStop(0,'#1a1a55');grad.addColorStop(1,'#070826');x.fillStyle=grad;x.fillRect(0,0,512,640);
 x.strokeStyle=g[3];x.lineWidth=18;x.strokeRect(14,14,484,612);x.textAlign='center';x.font='150px system-ui';x.fillText(g[1],256,245);
 x.fillStyle='#fff';x.font='900 54px system-ui';g[0].toUpperCase().split(' ').forEach((w,i)=>x.fillText(w,256,365+i*62));
-x.fillStyle=g[3];x.beginPath();if(x.roundRect)x.roundRect(116,520,280,72,36);else x.rect(116,520,280,72);x.fill();x.fillStyle='#111';x.font='900 38px system-ui';x.fillText('▶ PLAY',256,568);
+x.fillStyle=g[3];x.beginPath();if(x.roundRect)x.roundRect(116,520,280,72,36);else x.rect(116,520,280,72);x.fill();x.fillStyle='#111';x.font='900 38px system-ui';x.fillText('▶ PLAY VR',256,568);
 const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const panels=[];
 window.__GAMES.forEach((g,i)=>{const row=i<7?0:1,col=row?i-7:i,count=row?6:7;
@@ -73,7 +74,7 @@ const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1),new THREE.MeshBasicMate
 sign.position.set(0,3.75,-5.6);scene.add(sign)})();
 let hovered=null;
 function setHover(p){if(hovered===p)return;if(hovered)hovered.parent.scale.setScalar(1);hovered=p;if(p)p.parent.scale.setScalar(1.08)}
-async function launch(g){statusEl.textContent='Opening '+g[0]+'…';const s=renderer.xr.getSession();if(s){try{await s.end()}catch(e){}}location.href=g[2]}
+async function launch(g){statusEl.textContent='Opening '+g[0]+' VR…';const s=renderer.xr.getSession();if(s){try{await s.end()}catch(e){}}location.href=g[2]}
 const raycaster=new THREE.Raycaster(),temp=new THREE.Matrix4(),controllers=[];
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
 const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-8)]),new THREE.LineBasicMaterial({color:0xffd23c}));
@@ -86,8 +87,8 @@ const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*
 const hit=raycaster.intersectObjects(panels)[0];if(hit)launch(hit.object.userData.game)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
-if(ok){enter.disabled=false;enter.textContent='🥽 Enter VR Arcade';statusEl.textContent='VR ready. Enter, point a controller at a game, pull the trigger.'}
-else{enter.textContent='Preview mode — no VR headset here';statusEl.textContent='No immersive VR on this device. Drag to look around, tap a panel — on Quest, open this page and tap Enter VR.'}
+if(ok){enter.disabled=false;enter.textContent='🥽 Enter VR Arcade';statusEl.textContent='VR ready. Enter, point a controller at a cabinet, pull the trigger — every game opens in immersive VR.'}
+else{enter.textContent='Preview mode — no VR headset here';statusEl.textContent='No immersive VR on this device. Drag to look around, tap a cabinet for its VR page (or use a 2D link below) — on Quest, open this page and tap Enter VR.'}
 }).catch(()=>{enter.textContent='Preview mode'})}else{enter.textContent='Preview mode — open on Quest for VR'}
 enter.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
 await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
