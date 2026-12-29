@@ -113,6 +113,7 @@ details li{margin:7px 0;line-height:1.45}
 <button type="button" id="soundBtn">🔊 Sound: ON</button>
 <button type="button" id="musicBtn">🎵 Music: ON</button>
 <button type="button" id="fullBtn">⛶ Fullscreen</button>
+<a href="vr/" style="border:1px solid rgba(255,255,255,.35);background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center">🥽 Play in VR</a>
 <button type="button" data-support-feedback>💬 Support &amp; Feedback</button>
 </div>
 
@@ -123,16 +124,17 @@ details li{margin:7px 0;line-height:1.45}
 <li>⌨️ <b>Computer:</b> WASD / arrows move and turn, drag mouse (or click the game for mouse-look) to aim, click or Space fires, <b>E</b> uses, <b>1 / 2</b> picks weapon, Shift runs, <b>M</b> map, <b>P</b> pause.</li>
 <li>🥖 <b>Butter Blaster</b> (the baguette) is fast. Find the <b>salt shotgun</b> for a big close-range spread — it eats shells, so watch your ammo.</li>
 <li>👹 <b>Popcorn Imps</b> rush and bite. <b>Burnt Brutes</b> are slow and tough. <b>Spitters</b> lob fireballs — keep moving!</li>
+<li>🥽 <b>VR:</b> tap <b>Play in VR</b> for the immersive pantry — left thumbstick moves, right thumbstick snap-turns, trigger fires the Butter Blaster.</li>
 <li>❤️ Hearts heal, 🧈 butter gives armour, 🔶 shells are ammo. Your run saves when you pause or leave — Resume picks it back up.</li>
 </ul></details>
 
-<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.4</span></div>
+<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.0.5</span></div>
 </div>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
 
 <script>
 "use strict";
-var APP_VERSION='v1.0.4';
+var APP_VERSION='v1.0.5';
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var W=960,H=540,HOR=H/2;
 function $(id){return document.getElementById(id)}
@@ -941,7 +943,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,noteBest:noteBest,s
 if(S.optIn)setTimeout(function(){publish(false)},800);
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.0.4 -->
+<!-- PopMash Support & Suggest popup v1.0.5 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -969,7 +971,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='Kernal Keep', VER='v1.0.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='Kernal Keep', VER='v1.0.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
