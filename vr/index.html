@@ -17,7 +17,7 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #support{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:13px;opacity:.92}#support button{padding:8px 14px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,210,60,.7)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.0.7</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.0.8</div>
 <div id="ui"><h1>POPMASH <span class="gold">VR ARCADE</span></h1><div class="sub">9 games play right here in the arcade (▶ PLAY HERE), 4 are 🌀 PORTAL to standalone VR. Point, trigger, play — squeeze or Y/B for menu.</div>
 <button id="enter" disabled>Checking VR…</button><div id="status">Drag to look around in preview. Tap a cabinet to open its VR version, or use the list below — 2D links open the flat version.</div><nav id="games" aria-label="All games"></nav><div id="support"><button id="donateCopy" type="button">❤️ Donate — copy popmashgames@gmail.com</button><span>📣 Sponsor space available — your brand here: popmashgames@gmail.com</span></div></div>
 <script>document.getElementById('donateCopy').addEventListener('click',function(){var b=this;function done(){b.textContent='❤️ Email copied ✓ Thank you!';}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText('popmashgames@gmail.com').then(done,function(){b.textContent='❤️ popmashgames@gmail.com';});else b.textContent='❤️ popmashgames@gmail.com';});</script>
@@ -37,8 +37,8 @@ window.__GAMES=GAMES;
 <script type="module">
 import * as THREE from 'three';
 const statusEl=document.getElementById('status'),enter=document.getElementById('enter');
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
 document.getElementById('scene').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070826);scene.fog=new THREE.Fog(0x070826,8,24);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
@@ -50,11 +50,17 @@ floor.rotation.x=-Math.PI/2;scene.add(floor);
 const grid=new THREE.PolarGridHelper(9,24,10,64,0x00dcff,0xff2d96);grid.position.y=.01;scene.add(grid);
 const wall=new THREE.Mesh(new THREE.CylinderGeometry(9,9,5,64,1,true),new THREE.MeshStandardMaterial({color:0x0d0d38,side:THREE.BackSide}));
 wall.position.y=2.5;scene.add(wall);
-for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const strip=new THREE.Mesh(new THREE.BoxGeometry(.06,4.6,.06),new THREE.MeshBasicMaterial({color:i%2?0x00dcff:0xff2d96}));
+const stripGeo=new THREE.BoxGeometry(.06,4.6,.06),
+ stripMats=[new THREE.MeshBasicMaterial({color:0xff2d96}),new THREE.MeshBasicMaterial({color:0x00dcff})];
+for(let i=0;i<28;i++){const a=i/28*Math.PI*2;const strip=new THREE.Mesh(stripGeo,stripMats[i%2]);
 strip.position.set(Math.sin(a)*8.8,2.3,Math.cos(a)*8.8);scene.add(strip)}
-const pops=[],popMat=new THREE.MeshStandardMaterial({color:0xfff3c4,roughness:.8});
-for(let i=0;i<70;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.09+Math.random()*.1,10,8),popMat);
-const a=Math.random()*Math.PI*2,r=3+Math.random()*5.4;s.position.set(Math.sin(a)*r,2.7+Math.random()*1.8,Math.cos(a)*r);s.userData.bob=Math.random()*6;scene.add(s);pops.push(s)}
+const pops=[],popMat=new THREE.MeshStandardMaterial({color:0xfff3c4,roughness:.8}),
+ popGeo=new THREE.SphereGeometry(1,10,8);
+for(let i=0;i<70;i++){const s=new THREE.Mesh(popGeo,popMat);
+s.scale.setScalar(.09+Math.random()*.1);
+const a=Math.random()*Math.PI*2,r=3+Math.random()*5.4;
+s.position.set(Math.sin(a)*r,2.7+Math.random()*1.8,Math.cos(a)*r);
+s.userData.bob=Math.random()*6;s.userData.baseY=s.position.y;scene.add(s);pops.push(s)}
 function panelTexture(g){const c=document.createElement('canvas');c.width=512;c.height=640;const x=c.getContext('2d');
 const grad=x.createLinearGradient(0,0,0,640);grad.addColorStop(0,'#1a1a55');grad.addColorStop(1,'#070826');x.fillStyle=grad;x.fillRect(0,0,512,640);
 x.strokeStyle=g[3];x.lineWidth=18;x.strokeRect(14,14,484,612);x.textAlign='center';x.font='150px system-ui';x.fillText(g[1],256,245);
@@ -63,7 +69,7 @@ x.fillStyle=g[3];x.beginPath();if(x.roundRect)x.roundRect(116,520,280,72,36);els
 const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const panels=[];
 window.__GAMES.forEach((g,i)=>{const row=i<7?0:1,col=row?i-7:i,count=row?6:7;
-const a=(col-(count-1)/2)*.34,r=5.2,cab=new THREE.Group();
+const a=(col-(count-1)/2)*.34,r=4.6,cab=new THREE.Group();
 const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,.28),new THREE.MeshStandardMaterial({color:0x151545,roughness:.4,metalness:.3}));cab.add(body);
 const face=new THREE.Mesh(new THREE.PlaneGeometry(.94,1.18),new THREE.MeshBasicMaterial({map:panelTexture(g)}));face.position.set(0,.12,.151);face.userData.game=g;cab.add(face);
 const trim=new THREE.Mesh(new THREE.BoxGeometry(1.1,.08,.32),new THREE.MeshBasicMaterial({color:new THREE.Color(g[3])}));trim.position.y=.82;cab.add(trim);
@@ -80,46 +86,63 @@ async function launch(g){statusEl.textContent='Opening '+g[0]+' VR…';const s=r
 const raycaster=new THREE.Raycaster(),temp=new THREE.Matrix4(),controllers=[];
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
 const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-8)]),new THREE.LineBasicMaterial({color:0xffd23c}));
-ctl.add(line);ctl.addEventListener('selectstart',()=>{if(hovered)launch(hovered.userData.game)});rig.add(ctl);controllers.push(ctl)});
+ctl.add(line);ctl.addEventListener('selectstart',()=>{if(window.__vrHitOverlay&&window.__vrHitOverlay(ctl))return;
+if(window.__vrPanelHit&&window.__vrPanelHit(ctl))return;
+if(hovered)launch(hovered.userData.game)});rig.add(ctl);controllers.push(ctl)});
 let yaw=0,pitch=0,drag=null,moved=0;
 renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.004;pitch=Math.max(-.7,Math.min(.7,pitch-dy*.004));drag=[e.clientX,e.clientY]});
 addEventListener('pointerup',e=>{const wasDrag=moved>8;drag=null;if(wasDrag||renderer.xr.isPresenting)return;
+if(window.__vrOverlayHitMouse&&window.__vrOverlayHitMouse(e))return;
+if(window.__vrPanelHitMouse&&window.__vrPanelHitMouse(e))return;
 const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);raycaster.setFromCamera(mouse,camera);
 const hit=raycaster.intersectObjects(panels)[0];if(hit)launch(hit.object.userData.game)});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+if(!renderer.xr.isPresenting)renderer.setSize(innerWidth,innerHeight)});
 if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
 if(ok){enter.disabled=false;enter.textContent='🥽 Enter VR Arcade';statusEl.textContent='VR ready. Enter, point a controller at a cabinet, pull the trigger — every game opens in immersive VR.'}
 else{enter.textContent='Preview mode — no VR headset here';statusEl.textContent='No immersive VR on this device. Drag to look around, tap a cabinet for its VR page (or use a 2D link below) — on Quest, open this page and tap Enter VR.'}
 }).catch(()=>{enter.textContent='Preview mode'})}else{enter.textContent='Preview mode — open on Quest for VR'}
 enter.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
-await renderer.xr.setSession(s);window.__xrEnteredAt=Date.now();document.getElementById('ui').style.display='none';
-s.addEventListener('end',()=>document.getElementById('ui').style.display='flex')}catch(e){statusEl.textContent='Could not start VR: '+e.message}};
-const clock=new THREE.Clock();
+await renderer.xr.setSession(s);window.__xrEnteredAt=Date.now();
+rig.position.y=0; // local-floor pose already carries eye height
+document.getElementById('ui').style.display='none';
+s.addEventListener('end',()=>{rig.position.y=1.6;document.getElementById('ui').style.display='flex'})}catch(e){statusEl.textContent='Could not start VR: '+e.message}};
+const clock=new THREE.Clock();let lastT=performance.now();
 renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();
+const nowMs=performance.now(),dt=Math.min(.05,(nowMs-lastT)/1000);lastT=nowMs;
 if(!renderer.xr.isPresenting){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
+else if((window.__vrOverlayOpen&&window.__vrOverlayOpen())||(window.__vrGameOpen&&window.__vrGameOpen()))setHover(null);
 else{let found=null;controllers.forEach(ctl=>{temp.identity().extractRotation(ctl.matrixWorld);
 raycaster.ray.origin.setFromMatrixPosition(ctl.matrixWorld);raycaster.ray.direction.set(0,0,-1).applyMatrix4(temp);
 const hit=raycaster.intersectObjects(panels)[0];if(hit)found=hit.object});setHover(found)}
-pops.forEach(s=>{s.position.y+=Math.sin(t*1.4+s.userData.bob)*.0009;s.rotation.y+=.003});
-glow.intensity=26+Math.sin(t*2)*6;renderer.render(scene,camera)});
+pops.forEach(s=>{s.position.y=s.userData.baseY+Math.sin(t*1.4+s.userData.bob)*.07;s.rotation.y+=dt*.2});
+glow.intensity=26+Math.sin(t*2)*6;
+if(window.__vrTick)window.__vrTick(t,dt);
+renderer.render(scene,camera)});
 /* ===== PopMash VR world: room, embedded games, portals ===== */
 function __wrapLines(x,text,maxW){const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur='';
- for(const w of words){const t=cur?cur+' '+w:w;
+ for(let w of words){while(x.measureText(w).width>maxW&&w.length>1){let n=w.length-1;
+   while(n>1&&x.measureText(w.slice(0,n)).width>maxW)n--;
+   if(cur){lines.push(cur);cur='';}lines.push(w.slice(0,n));w=w.slice(n);}
+  const t=cur?cur+' '+w:w;
   if(x.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w;}}
  if(cur)lines.push(cur);return lines.length?lines:[''];}
 function __drawWrapped(x,text,cx,cy,maxW,maxH,weight,maxFs){let fs=maxFs,lines=[];
- while(fs>18){x.font=weight+' '+fs+'px system-ui';lines=__wrapLines(x,text,maxW);
+ while(fs>16){x.font=weight+' '+fs+'px system-ui';lines=__wrapLines(x,text,maxW);
   if(lines.length*fs*1.18<=maxH)break;fs-=3;}
- x.font=weight+' '+fs+'px system-ui';const lh=fs*1.18,y0=cy-(lines.length-1)*lh/2;
+ x.font=weight+' '+fs+'px system-ui';lines=__wrapLines(x,text,maxW);
+ const maxLines=Math.max(1,Math.floor(maxH/(fs*1.18)));
+ if(lines.length>maxLines){lines=lines.slice(0,maxLines);
+  let last=lines[maxLines-1];
+  while(last.length>1&&x.measureText(last+'…').width>maxW)last=last.slice(0,-1);
+  lines[maxLines-1]=last+'…';}
+ const lh=fs*1.18,y0=cy-(lines.length-1)*lh/2;
  lines.forEach((l,i)=>x.fillText(l,cx,y0+i*lh));return fs;}
 function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
- while(x.measureText(text).width>maxW&&fs>14){fs-=3;x.font=weight+' '+fs+'px system-ui';}return fs;}
+ while(x.measureText(text).width>maxW&&fs>10){fs-=2;x.font=weight+' '+fs+'px system-ui';}return fs;}
 /* room: floor, rug, ceiling ring, back wall sign glow */
-(function(){const floor=new THREE.Mesh(new THREE.CircleGeometry(9,48),
-  new THREE.MeshStandardMaterial({color:0x14143a,roughness:.85}));
- floor.rotation.x=-Math.PI/2;floor.position.y=0;scene.add(floor);
- const rug=new THREE.Mesh(new THREE.CircleGeometry(3.4,40),
+(function(){const rug=new THREE.Mesh(new THREE.CircleGeometry(3.4,40),
   new THREE.MeshStandardMaterial({color:0x3b0f2e,roughness:.95}));
  rug.rotation.x=-Math.PI/2;rug.position.y=.012;scene.add(rug);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.035,10,64),
@@ -142,24 +165,39 @@ function hubSay(s){statusEl.textContent=s;
   u.voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
   speechSynthesis.speak(u);}catch(e){}}
 window.__vrSay=hubSay;
+let hubAC=null;
+window.__vrBeep=(f)=>{if(window.__vrSoundOn&&!window.__vrSoundOn())return;
+ try{hubAC=hubAC||new(window.AudioContext||window.webkitAudioContext)();
+  if(hubAC.state==='suspended')hubAC.resume();
+  const o=hubAC.createOscillator(),g=hubAC.createGain();
+  o.type='sine';o.frequency.value=f||660;
+  g.gain.setValueAtTime(.05,hubAC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,hubAC.currentTime+.12);
+  o.connect(g);g.connect(hubAC.destination);o.start();o.stop(hubAC.currentTime+.13);}catch(e){}};
 const hubUi=document.getElementById('ui');
 const bN=document.createElement('button');const bV=document.createElement('button');
 function paintHubBtns(){bN.textContent='🔊 Narrator '+(hubNarr?'ON':'OFF');
  bV.textContent='🎤 Voice '+(hubVoice?'ON':'OFF');}
 bN.onclick=()=>{hubNarr=!hubNarr;localStorage.setItem('popmash-vr-narrator-hub',hubNarr?'1':'0');
  paintHubBtns();if(hubNarr)hubSay('Narrator on.');};
-let hubRec=null;
+let hubRec=null,hubRecErrs=0;
 function hubStartRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR||hubRec)return;try{hubRec=new SR();hubRec.lang='en-CA';hubRec.continuous=true;
-  hubRec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)
+ if(!SR||hubRec||!hubVoice)return;try{hubRec=new SR();hubRec.lang='en-CA';hubRec.continuous=true;
+  hubRec.onresult=e=>{hubRecErrs=0;for(let i=e.resultIndex;i<e.results.length;i++)
     if(e.results[i].isFinal)hubCommand(e.results[i][0].transcript);};
-  hubRec.onend=()=>{hubRec=null;if(hubVoice)setTimeout(hubStartRec,400);};
-  hubRec.onerror=()=>{};hubRec.start();}catch(e){hubRec=null;}}
+  hubRec.onend=()=>{hubRec=null;if(hubVoice&&hubRecErrs<5)setTimeout(hubStartRec,600);};
+  hubRec.onerror=e=>{hubRecErrs++;
+   if(e&&(e.error==='not-allowed'||e.error==='service-not-allowed')){
+    hubVoice=false;localStorage.setItem('popmash-vr-voice-hub','0');paintHubBtns();
+    hubSay('Microphone blocked — allow mic for this site, then turn Voice on again.');}};
+  hubRec.start();}catch(e){hubRec=null;}}
 bV.onclick=()=>{hubVoice=!hubVoice;localStorage.setItem('popmash-vr-voice-hub',hubVoice?'1':'0');
  paintHubBtns();if(hubVoice)hubStartRec();
  else if(hubRec){try{hubRec.onend=null;hubRec.stop();}catch(e){}hubRec=null;}};
 paintHubBtns();hubUi.appendChild(bN);hubUi.appendChild(bV);
-if(hubVoice)hubStartRec();
+// Voice remembered ON starts on the first tap/key, not a surprise mic prompt on load.
+if(hubVoice){const kick=()=>hubStartRec();
+ addEventListener('pointerdown',kick,{once:true});addEventListener('keydown',kick,{once:true});}
 /* embedded game panel */
 const EMBED=['Konnect 4','Snake','Mines Sweeper','Just Sudoku','Krossword','Battleship','Crazy 8s','Kernal Pop','Kernal Blaster'];
 const gc=document.createElement('canvas');gc.width=1024;gc.height=768;
@@ -171,10 +209,11 @@ const gframe=new THREE.Mesh(new THREE.BoxGeometry(2.42,1.84,.06),
  new THREE.MeshStandardMaterial({color:0x1a1a55,roughness:.4,metalness:.3}));
 gframe.position.set(0,1.8,-2.74);gframe.visible=false;scene.add(gframe);
 let curGame=null,G=null,lastTick=0;
+window.__vrGameOpen=()=>!!curGame;
 function closeGame(){curGame=null;G=null;gpanel.visible=false;gframe.visible=false;
  hubSay('Pick a cabinet: ▶ PLAY HERE games open right here in VR. PORTAL games open their standalone VR page.');}
 function openGame(name){curGame=name;gpanel.visible=true;gframe.visible=true;
- G=makeGame(name);hubSay(name+' — playing right here in the arcade. Trigger taps the panel. Squeeze or Y/B for menu, close game there.');drawGame();}
+ G=makeGame(name);if(window.__vrBeep)window.__vrBeep(740);hubSay(name+' — playing right here in the arcade. Trigger taps the panel. Squeeze or Y/B for menu, close game there.');drawGame();}
 const _launch=launch;
 launch=function(g){if(renderer.xr.isPresenting&&Date.now()-(window.__xrEnteredAt||0)<3000){hubSay('Welcome to the arcade hall — point at a cabinet and pull the trigger to choose a game.');return;}if(EMBED.includes(g[0])){openGame(g[0]);return;}
  hubSay('Portal: opening '+g[0]+' standalone VR — the headset session restarts there.');_launch(g);};
@@ -185,22 +224,32 @@ panels.forEach(p=>{const g=p.userData.game;const here=EMBED.includes(g[0]);
  if(x.roundRect)x.roundRect(66,520,380,72,36);else x.rect(66,520,380,72);x.fill();
  x.fillStyle='#fff';x.textAlign='center';__fitLine(x,here?'▶ PLAY HERE':'🌀 PORTAL',340,'900',38);
  x.fillText(here?'▶ PLAY HERE':'🌀 PORTAL',256,568);p.material.map.needsUpdate=true;});
-function hubCommand(raw){const t=String(raw).toLowerCase();
- if(t.includes('close')){closeGame();return;}
- if(t.includes('menu')){if(window.__vrMenu)window.__vrMenu();return;}
- for(const n of EMBED)if(t.includes(n.toLowerCase().replace('kernal ','')))openGame(n);}
+function hubCommand(raw){const t=' '+String(raw).toLowerCase().replace(/[^a-z0-9 ]/g,' ')+' ';
+ if(/\bclose\b/.test(t)){closeGame();return;}
+ if(/\bmenu\b/.test(t)){if(window.__vrMenu)window.__vrMenu();return;}
+ if(/\brecenter\b|\bcentre\b|\bcenter\b/.test(t)){if(window.__vrRecenter)window.__vrRecenter();return;}
+ if(/\bexit\b/.test(t)){if(window.__vrExit)window.__vrExit();return;}
+ const names=[...window.__GAMES].sort((a,b)=>b[0].length-a[0].length);
+ for(const g of names){const full=g[0].toLowerCase(),short=full.replace('kernal ','');
+  if(t.includes(' '+full+' ')||t.includes(' '+short+' ')){launch(g);return;}}}
 /* ---- embedded game logic (canvas, click-driven, genuinely playable) ---- */
 function makeGame(name){const R=Math.random;
  if(name==='Konnect 4')return{board:Array.from({length:6},()=>Array(7).fill(0)),over:false,msg:'Your turn — tap a column'};
- if(name==='Snake')return{snake:[[7,7],[6,7],[5,7]],dir:[1,0],food:[11,7],score:0,over:false,acc:0,msg:'Tap arrows to steer'};
+ if(name==='Snake')return{snake:[[7,7],[6,7],[5,7]],dir:[1,0],pendingDir:null,food:[11,7],score:0,over:false,acc:0,msg:'Tap arrows to steer'};
  if(name==='Mines Sweeper'){const mine=Array.from({length:9},()=>Array(9).fill(false));
   let placed=0;while(placed<10){const r=Math.floor(R()*9),c=Math.floor(R()*9);
    if(!mine[r][c]){mine[r][c]=true;placed++;}}
   return{mine,shown:Array.from({length:9},()=>Array(9).fill(false)),
    flag:Array.from({length:9},()=>Array(9).fill(false)),flagMode:false,over:false,msg:'Tap a square to dig'};}
- if(name==='Just Sudoku'){const sol='534678912672195348198342567859761423426853791713924856961537284287419635345286179';
-  const puz='530070000600195000098000060800060003400803001700020006060000280000419005000080079';
-  return{sol:[...sol].map(Number),grid:[...puz].map(Number),given:[...puz].map(ch=>ch!=='0'),
+ if(name==='Just Sudoku'){const sol0='534678912672195348198342567859761423426853791713924856961537284287419635345286179';
+  const puz0='530070000600195000098000060800060003400803001700020006060000280000419005000080079';
+  // Fresh puzzle each game: permute digits and optionally transpose
+  // (both keep the puzzle valid with the same solution pattern).
+  const perm=[1,2,3,4,5,6,7,8,9].sort(()=>R()-.5),tr=R()<.5;
+  const mapStr=str=>{const a=[...str].map(ch=>ch==='0'?0:perm[+ch-1]);
+   return tr?a.map((v,i)=>a[(i%9)*9+Math.floor(i/9)]):a;};
+  const sol=mapStr(sol0),grid=mapStr(puz0);
+  return{sol,grid,given:grid.map(v=>v!==0),
    sel:0,mistakes:0,msg:'Tap a square, then a number'};}
  if(name==='Krossword')return{rows:['HEART','EMBER','ABUSE','RESIN','TREND'],
   clues:['Organ that pumps blood','Glowing coal in a fire','Mistreat, misuse','Sticky tree sap','Fashion direction'],
@@ -235,11 +284,13 @@ function gameClick(px,py){if(!curGame||!G)return;
    if(drop(c,1)<0){G.msg='Column full — pick another';}
    else if(win(1)){G.over=true;G.msg='🎉 Four in a row — you win! Tap NEW';hubSay(G.msg);}
    else{const opts=[0,1,2,3,4,5,6].filter(x=>!G.board[0][x]);
-    drop(opts[Math.floor(Math.random()*opts.length)],2);
-    if(win(2)){G.over=true;G.msg='Bot gets four — bot wins. Tap NEW';hubSay(G.msg);}
-    else G.msg='Your turn — tap a column';}}}
+    if(!opts.length){G.over=true;G.msg='🤝 Board full — draw! Tap NEW';hubSay(G.msg);}
+    else{drop(opts[Math.floor(Math.random()*opts.length)],2);
+     if(win(2)){G.over=true;G.msg='Bot gets four — bot wins. Tap NEW';hubSay(G.msg);}
+     else if(!G.board[0].some(v=>!v)){G.over=true;G.msg='🤝 Board full — draw! Tap NEW';hubSay(G.msg);}
+     else G.msg='Your turn — tap a column';}}}}
  if(n==='Snake'){const dirs=[[462,640,0,-1],[462,700,0,1],[402,670,-1,0],[522,670,1,0]];
-  for(const[bx,by,dx,dy]of dirs)if(inR(bx,by,56,56)&&!(dx===-G.dir[0]&&dy===-G.dir[1]))G.dir=[dx,dy];
+  for(const[bx,by,dx,dy]of dirs)if(inR(bx,by,56,56)&&!(dx===-G.dir[0]&&dy===-G.dir[1]))G.pendingDir=[dx,dy];
   if(G.over&&inR(412,330,200,70))openGame(n);}
  if(n==='Mines Sweeper'){if(inR(720,150,260,64)){G.flagMode=!G.flagMode;
    G.msg=G.flagMode?'Flag mode — tap to flag':'Dig mode — tap to dig';}
@@ -247,6 +298,12 @@ function gameClick(px,py){if(!curGame||!G)return;
   if(!G.over&&c>=0&&c<9&&r>=0&&r<9&&px>=92&&py>=150){
    if(G.flagMode){if(!G.shown[r][c])G.flag[r][c]=!G.flag[r][c];}
    else if(G.flag[r][c]){}
+   else if(G.mine[r][c]&&!G.shown.some(row=>row.some(Boolean))){
+    // Safe first dig: move this mine to a free square.
+    G.mine[r][c]=false;let placed=false;
+    for(let a=0;a<9&&!placed;a++)for(let b=0;b<9;b++)
+     if(!G.mine[a][b]&&!(a===r&&b===c)){G.mine[a][b]=true;placed=true;break;}
+    gameClick(px,py);return;}
    else if(G.mine[r][c]){G.over=true;G.shown[r][c]=true;G.msg='💥 Boom! Mine. Tap NEW';hubSay(G.msg);}
    else{const cnt=(a,b)=>{let k=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)
       if(G.mine[a+dr]&&G.mine[a+dr][b+dc])k++;return k;};
@@ -276,8 +333,8 @@ function gameClick(px,py){if(!curGame||!G)return;
      if(done)hubSay(G.msg);}});
   if(inR(560,520,200,60)){G.dir=G.dir==='A'?'D':'A';
    G.msg=(G.dir==='A'?'Across: ':'Down: ')+G.clues[G.dir==='A'?G.sel[0]:G.sel[1]];}}
- if(n==='Battleship'&&!G.over){const c=Math.floor((px-92)/64),r=Math.floor((py-150)/64);
-  if(c>=0&&c<8&&r>=0&&r<8&&px>=92&&py>=150&&!G.shots.has(r*8+c)){
+ if(n==='Battleship'&&!G.over){const c=Math.floor((px-92)/64),r=Math.floor((py-160)/64);
+  if(c>=0&&c<8&&r>=0&&r<8&&px>=92&&py>=160&&!G.shots.has(r*8+c)){
    G.shots.add(r*8+c);
    const hit=G.enemy.flat().some(([a,b])=>a===r&&b===c);
    const sunk=G.enemy.every(ship=>ship.every(([a,b])=>G.shots.has(a*8+b)));
@@ -295,33 +352,47 @@ function gameClick(px,py){if(!curGame||!G)return;
      if(!G.bot.length){G.over=true;G.msg='🤖 Bot wins. Tap NEW';hubSay(G.msg);return;}
      G.msg='Bot played '+G.top.r+SYM[G.top.s]+' — your turn';}
    else if(G.deck.length){G.bot.push(G.deck.pop());G.msg='Bot drew — your turn';}
+   else if(!G.hand.some(playable)){G.over=true;
+     G.msg=G.hand.length<G.bot.length?'🎉 Deck empty — fewer cards, you win! Tap NEW'
+      :G.hand.length>G.bot.length?'🤖 Deck empty — bot has fewer cards. Tap NEW'
+      :'🤝 Deck empty — draw! Tap NEW';hubSay(G.msg);}
    else G.msg='Your turn';};
-  if(inR(760,300,200,120)){if(G.deck.length)G.hand.push(G.deck.pop());
-    G.msg='You drew — tap a card or PASS';}
+  if(inR(760,300,200,120)){if(G.deck.length){G.hand.push(G.deck.pop());
+     G.msg='You drew — tap a card or PASS';}
+    else G.msg='Deck empty — tap a matching card or PASS';}
   else if(inR(760,450,200,80)){botTurn();}
-  else{G.hand.forEach((card,i)=>{const bx=60+i*92;
-    if(inR(bx,560,86,130)){if(!playable(card)){G.msg='No match — need '+SYM[G.suit]+' or '+G.top.r+' (8 wild)';}
-      else{G.top=G.hand.splice(i,1)[0];G.suit=G.top.s;
-       if(!G.hand.length){G.over=true;G.msg='🎉 You win! Tap NEW';hubSay(G.msg);}
-       else botTurn();}}});}}
- if(n==='Kernal Pop'&&!G.over){for(const it of[...G.items]){
-   if(Math.hypot(px-it.x,py-it.y)<46){G.items=G.items.filter(x=>x!==it);
-     if(it.kind==='bomb'){G.hearts--;G.msg='💣 Boom! Hearts '+G.hearts;
-       if(G.hearts<=0){G.over=true;G.msg='💥 Game over! Score '+G.score+' — tap NEW';hubSay(G.msg);}}
-     else{G.score+=10;G.msg='🍿 Popped! Score '+G.score;}}}}
- if(n==='Kernal Blaster'&&!G.over){for(const a of[...G.aliens]){
-   if(Math.hypot(px-a.x,py-a.y)<48){G.aliens=G.aliens.filter(x=>x!==a);
-     G.score+=10;G.msg='💥 Blasted! Score '+G.score;}}}
+  else{for(let i=0;i<G.hand.length;i++){const card=G.hand[i];
+    const bx=60+(i%9)*92,by=G.hand.length>9?(i<9?500:620):560;
+    if(inR(bx,by,86,G.hand.length>9?110:130)){
+     if(!playable(card)){G.msg='No match — need '+SYM[G.suit]+' or '+G.top.r+' (8 wild)';}
+     else{G.top=G.hand.splice(i,1)[0];G.suit=G.top.s;
+      if(!G.hand.length){G.over=true;G.msg='🎉 You win! Tap NEW';hubSay(G.msg);}
+      else botTurn();}
+     break;}}}}
+ if(n==='Kernal Pop'&&!G.over){let best=null,bestD=46;
+   for(const it of G.items){const d=Math.hypot(px-it.x,py-it.y);
+    if(d<bestD){bestD=d;best=it;}}
+   if(best){G.items=G.items.filter(x=>x!==best);
+    if(best.kind==='bomb'){G.hearts--;G.msg='💣 Boom! Hearts '+G.hearts;
+      if(G.hearts<=0){G.over=true;G.msg='💥 Game over! Score '+G.score+' — tap NEW';hubSay(G.msg);}}
+    else{G.score+=10;G.msg='🍿 Popped! Score '+G.score;}}}
+ if(n==='Kernal Blaster'&&!G.over){let best=null,bestD=48;
+   for(const a of G.aliens){const d=Math.hypot(px-a.x,py-a.y);
+    if(d<bestD){bestD=d;best=a;}}
+   if(best){G.aliens=G.aliens.filter(x=>x!==best);
+    G.score+=10;G.msg='💥 Blasted! Score '+G.score;}}
  drawGame();}
 function tickGame(dt){if(!curGame||!G||G.over)return;
  if(curGame==='Snake'){G.acc+=dt;if(G.acc>.22){G.acc=0;
+   if(G.pendingDir){G.dir=G.pendingDir;G.pendingDir=null;}
    const head=[G.snake[0][0]+G.dir[0],G.snake[0][1]+G.dir[1]];
    if(head[0]<0||head[0]>14||head[1]<0||head[1]>14||
       G.snake.some(s=>s[0]===head[0]&&s[1]===head[1])){
      G.over=true;G.msg='💀 Game over! Score '+G.score+' — tap NEW';hubSay(G.msg);}
    else{G.snake.unshift(head);
      if(head[0]===G.food[0]&&head[1]===G.food[1]){G.score++;
-       G.food=[Math.floor(Math.random()*15),Math.floor(Math.random()*15)];
+       do{G.food=[Math.floor(Math.random()*15),Math.floor(Math.random()*15)];}
+       while(G.snake.some(s=>s[0]===G.food[0]&&s[1]===G.food[1]));
        G.msg='🍿 Yum! Score '+G.score;}
      else G.snake.pop();}drawGame();}}
  if(curGame==='Kernal Pop'){G.spawn-=dt;
@@ -359,9 +430,9 @@ function drawGame(){if(!curGame||!G)return;const x=gc.getContext('2d');
  if(n==='Konnect 4')for(let r=0;r<6;r++)for(let c=0;c<7;c++)
    cell(232+c*80,150+r*80,80,'#172554',G.board[r][c]?(G.board[r][c]===1?'🍿':'🍬'):'');
  if(n==='Snake'){for(let r=0;r<15;r++)for(let c=0;c<15;c++)
-   cell(242+c*36,150+r*36,36,(r+c)%2?'#14532d':'#166534','');
-  cell(242+G.food[0]*36,150+G.food[1]*36,36,'#14532d','🍿');
-  G.snake.forEach((s,i)=>cell(242+s[0]*36,150+s[1]*36,36,i?'#22c55e':'#bbf7d0',''));
+   cell(272+c*32,150+r*32,32,(r+c)%2?'#14532d':'#166534','');
+  cell(272+G.food[0]*32,150+G.food[1]*32,32,'#14532d','🍿');
+  G.snake.forEach((s,i)=>cell(272+s[0]*32,150+s[1]*32,32,i?'#22c55e':'#bbf7d0',''));
   btn(462,640,56,56,'▲');btn(462,700,56,56,'▼');btn(402,670,56,56,'◀');btn(522,670,56,56,'▶');}
  if(n==='Mines Sweeper'){btn(720,150,260,64,G.flagMode?'🚩 FLAG ON':'⛏ DIG MODE');
   const cnt=(a,b)=>{let k=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)
@@ -398,11 +469,12 @@ function drawGame(){if(!curGame||!G)return;const x=gc.getContext('2d');
   x.fillStyle='#ffd23c';x.font='800 32px system-ui';
   x.fillText('Suit: '+SYM[G.suit],512,400);
   btn(760,300,200,120,'🂠 DRAW');btn(760,450,200,80,'PASS');
-  G.hand.forEach((card,i)=>{const bx=60+i*92;
+  G.hand.forEach((card,i)=>{const bx=60+(i%9)*92,
+     by=G.hand.length>9?(i<9?500:620):560,bh=G.hand.length>9?110:130;
     x.fillStyle='#fffdf5';x.beginPath();
-    if(x.roundRect)x.roundRect(bx,560,86,130,14);else x.rect(bx,560,86,130);x.fill();
+    if(x.roundRect)x.roundRect(bx,by,86,bh,14);else x.rect(bx,by,86,bh);x.fill();
     x.fillStyle=(card.s==='H'||card.s==='D')?'#dc2626':'#111';
-    __fitLine(x,card.r+SYM[card.s],76,'900',44);x.fillText(card.r+SYM[card.s],bx+43,625);});}
+    __fitLine(x,card.r+SYM[card.s],76,'900',44);x.fillText(card.r+SYM[card.s],bx+43,by+bh/2);});}
  if(n==='Kernal Pop'){x.fillStyle='#fff';x.font='900 40px system-ui';
   x.fillText('⭐ '+G.score+'   '+'❤️'.repeat(Math.max(0,G.hearts)),512,165);
   for(const it of G.items){x.font='72px system-ui';
@@ -413,8 +485,18 @@ function drawGame(){if(!curGame||!G)return;const x=gc.getContext('2d');
   for(const a of G.aliens){x.font='72px system-ui';x.fillText('👽',a.x,a.y);}}
  gtex.needsUpdate=true;}
 /* panel clicks: controller trigger + mouse */
+window.__vrPanelHit=ctl=>{if(!gpanel.visible)return false;
+ const m=new THREE.Matrix4();m.identity().extractRotation(ctl.matrixWorld);
+ const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+  new THREE.Vector3(0,0,-1).applyMatrix4(m));
+ return !!rc.intersectObject(gpanel,false)[0];};
+window.__vrPanelHitMouse=e=>{if(!gpanel.visible)return false;
+ const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ raycaster.setFromCamera(mouse,camera);
+ return !!raycaster.intersectObject(gpanel,false)[0];};
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
  ctl.addEventListener('selectstart',()=>{if(!gpanel.visible)return;
+  if(window.__vrHitOverlay&&window.__vrHitOverlay(ctl))return;
   const m=new THREE.Matrix4();m.identity().extractRotation(ctl.matrixWorld);
   const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
     new THREE.Vector3(0,0,-1).applyMatrix4(m));
@@ -422,28 +504,45 @@ function drawGame(){if(!curGame||!G)return;const x=gc.getContext('2d');
   if(hit&&hit.uv)gameClick(hit.uv.x*1024,(1-hit.uv.y)*768);});});
 renderer.domElement.addEventListener('pointerup',e=>{
  if(renderer.xr.isPresenting||!gpanel.visible)return;
+ if(window.__vrOverlayHitMouse&&window.__vrOverlayHitMouse(e))return;
  const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
  raycaster.setFromCamera(mouse,camera);
  const hit=raycaster.intersectObject(gpanel,false)[0];
  if(hit&&hit.uv)gameClick(hit.uv.x*1024,(1-hit.uv.y)*768);});
-/* tick embedded games from the render loop via interval (XR-safe) */
-setInterval(()=>{const now=performance.now();
- const dt=Math.min(.05,(now-(lastTick||now))/1000);lastTick=now;tickGame(dt);},50);
+/* tick embedded games from the XR render loop, capped at 20 Hz */
+let tickAcc=0;
+window.__vrTick=(t,dt)=>{tickAcc+=dt||.016;
+ if(tickAcc>=.05){const step=Math.min(.1,tickAcc);tickAcc=0;tickGame(step);}};
 hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here without leaving VR. 🌀 PORTAL cabinets open standalone VR.');
 /* --- collapsible menu + tutorial + locomotion --- */
 (function(){
  const SLUG='hub',MOVE=true;
  const MK='popmash-vr-menu-'+SLUG,TK='popmash-vr-tutorial-'+SLUG,LK='popmash-vr-loco-'+SLUG,SK='popmash-vr-sound-'+SLUG;
- let menuOpen=localStorage.getItem(MK)==='1';
+ let menuOpen=false; // always start closed; squeeze / Y-B opens it
  let loco=localStorage.getItem(LK)||'smooth'; // smooth|fly|teleport
  let soundOn=localStorage.getItem(SK)!=='0';
  let panelH=+(localStorage.getItem(SK+'-ph')||0),panelD=+(localStorage.getItem(SK+'-pd')||0);
- function applyPanel(){menu.position.y=1.75+panelH;menu.position.z=-1.8-panelD;
-  tut.position.y=1.85+panelH;tut.position.z=-2.1-panelD;
+ if(!isFinite(panelH))panelH=0;if(!isFinite(panelD))panelD=0;
+ panelH=Math.max(-.8,Math.min(.8,panelH));panelD=Math.max(-.8,Math.min(1.2,panelD));
+ function placeOverlay(mesh,dist,baseY){try{
+   const cam=camera.getWorldPosition(new THREE.Vector3());
+   const fwd=camera.getWorldDirection(new THREE.Vector3());fwd.y=0;
+   if(fwd.lengthSq()<.001)fwd.set(0,0,-1);fwd.normalize();
+   mesh.userData.anchor={x:cam.x,z:cam.z,fx:fwd.x,fz:fwd.z,dist:dist,
+    baseY:Math.max(1.05,Math.min(2.05,cam.y+baseY)),
+    yaw:Math.atan2(-fwd.x,-fwd.z)};}catch(e){}
+  applyPanel();}
+ function applyPanel(){for(const mesh of[menu,tut]){const a=mesh.userData.anchor;
+   if(a){const d=a.dist+panelD;
+    mesh.position.set(a.x+a.fx*d,a.baseY+panelH,a.z+a.fz*d);
+    mesh.rotation.set(0,a.yaw,0);}
+   else if(mesh===menu){menu.position.set(-1.55,1.75+panelH,-1.8-panelD);menu.rotation.y=.55;}
+   else{tut.position.set(0,1.85+panelH,-2.1-panelD);tut.rotation.y=0;}}
   try{if(typeof gpanel!=='undefined'){gpanel.position.y=1.8+panelH;gpanel.position.z=-2.7-panelD;
    gframe.position.y=1.8+panelH;gframe.position.z=-2.74-panelD;}}catch(e){}
   localStorage.setItem(SK+'-ph',panelH);localStorage.setItem(SK+'-pd',panelD);}
- function recenter(){rig.position.copy(rig0);rig.rotation.set(0,0,0);
+ function recenter(){if(window.__vrRecenterOverride){window.__vrRecenterOverride();}
+  else{rig.position.set(rig0.x,renderer.xr.isPresenting?0:rig0.y,rig0.z);rig.rotation.set(0,0,0);}
   try{const s=renderer.xr.getSession();if(s)for(const src of s.inputSources)
    if(src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0])
     src.gamepad.hapticActuators[0].pulse(.7,120);}catch(e){}
@@ -453,8 +552,9 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
  function inProgress(){try{if(typeof phase!=='undefined')return phase!=='idle'&&phase!=='over';}catch(e){}
   try{if(typeof state!=='undefined')return state==='playing'||state==='paused';}catch(e){}
   try{if(typeof curGame!=='undefined')return !!curGame;}catch(e){}return false;}
- async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();
-   if(window.__vrSay)window.__vrSay('Game in progress. Tap Exit again to leave.');return;}
+ async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;setMenu(true);
+   if(window.__vrSay)window.__vrSay('Game in progress. Tap Exit again to leave.');
+   setTimeout(()=>{if(exitArmed){exitArmed=false;drawMenu();}},5000);return;}
   try{const s=renderer.xr.getSession&&renderer.xr.getSession();
    if(s)await s.end();}catch(e){}
   location.href='../';}
@@ -502,10 +602,10 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
         loco=loco==='smooth'?'fly':loco==='fly'?'teleport':'smooth';
         localStorage.setItem(LK,loco);drawMenu();}],
       ['🎯 Recenter (face game)',()=>recenter()],
-      ['↕ Panel height: '+(panelH>=0?'+':'')+panelH.toFixed(1),()=>{}],
+      ['↕ Panel height: '+(panelH>=0?'+':'')+panelH.toFixed(1)+' m',null],
       ['   ▲ Higher',()=>{panelH=Math.min(.8,panelH+.1);applyPanel();drawMenu();}],
       ['   ▼ Lower',()=>{panelH=Math.max(-.8,panelH-.1);applyPanel();drawMenu();}],
-      ['↔ Panel distance: '+(panelD>=0?'+':'')+panelD.toFixed(1),()=>{}],
+      ['↔ Panel distance: '+(panelD>=0?'+':'')+panelD.toFixed(1)+' m',null],
       ['   ◀ Closer',()=>{panelD=Math.max(-.8,panelD-.1);applyPanel();drawMenu();}],
       ['   ▶ Farther',()=>{panelD=Math.min(1.2,panelD+.1);applyPanel();drawMenu();}],
       ['⌂ Reset panel height/distance',()=>{panelH=0;panelD=0;applyPanel();drawMenu();}],
@@ -528,7 +628,9 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
      {bg:exitArmed?'rgba(153,27,27,.97)':'rgba(91,16,48,.97)',border:'#fda4af'});
    mtex.needsUpdate=true;}
  function setMenu(on){menuOpen=on;menu.visible=on;localStorage.setItem(MK,on?'1':'0');
-   if(on)drawMenu();}
+   if(on){placeOverlay(menu,1.45,.08);drawMenu();}}
+ window.__vrOverlayOpen=()=>menuOpen||tut.visible;
+ window.__vrSoundOn=()=>soundOn;
  // tutorial / welcome panel
  const STEPS=[["\ud83d\udc4b Welcome to PopMash VR!", "This is your arcade room. Cabinets marked PLAY HERE play right here without leaving VR. PORTAL cabinets open a standalone VR page \u2014 the headset session restarts there, because Quest ends WebXR when a page changes."], ["\ud83c\udfae Controls", "Point a controller at a cabinet and pull the trigger. In a game, trigger taps the panel. Left thumbstick moves, right thumbstick snap-turns. Move modes \u2014 smooth, fly, teleport steps \u2014 are in Settings. No forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip or press Y / B for the menu: Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice on in the Voice menu, remembered on this device. Say a game name, close game, or menu. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done, pick a cabinet, and play. Reopen this tutorial from Help any time."]];
  const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
@@ -557,7 +659,8 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
    btn(750,step===STEPS.length-1?'✔ Done':'Next ▶',
      ()=>step===STEPS.length-1?endTut():showTut(step+1));
    ttex.needsUpdate=true;}
- function showTut(n){step=Math.max(0,Math.min(STEPS.length-1,n));tut.visible=true;drawTut();
+ function showTut(n){step=Math.max(0,Math.min(STEPS.length-1,n));
+   if(!tut.visible)placeOverlay(tut,1.7,.18);tut.visible=true;drawTut();
    if(window.__vrSay)window.__vrSay(STEPS[step][0]+'. '+STEPS[step][1]);}
  function endTut(){tut.visible=false;localStorage.setItem(TK,'1');}
  window.__vrTutorial=()=>showTut(0);
@@ -568,23 +671,41 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
  const ui=document.getElementById('ui');
  if(ui){const b=document.createElement('button');b.className='alt';
    b.textContent='🍿 Menu + Tutorial';b.onclick=()=>setMenu(!menuOpen);ui.appendChild(b);const rb=document.createElement('button');rb.className='alt';rb.textContent='🎯 Recenter';rb.onclick=()=>recenter();ui.appendChild(rb);const xb=document.createElement('button');xb.textContent='🚪 Exit VR';xb.onclick=()=>exitVR();ui.appendChild(xb);}
+ // overlay hit tests so game/cabinet triggers don't bleed through
+ function overlayHit(rc){const targets=[];if(menu.visible)targets.push(menu);
+   if(tut.visible)targets.push(tut);
+   if(!targets.length)return null;return rc.intersectObjects(targets,false)[0]||null;}
+ function activateOverlayHit(hit){if(!hit||!hit.uv)return false;
+   const isMenu=hit.object===menu;
+   const px=hit.uv.x*(isMenu?900:1100),py=(1-hit.uv.y)*(isMenu?1720:760);
+   const b=(isMenu?hits:thits).find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
+   if(b)b.fn();return true;}
+ window.__vrHitOverlay=ctl=>{try{const m=new THREE.Matrix4();
+   m.identity().extractRotation(ctl.matrixWorld);
+   const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
+    new THREE.Vector3(0,0,-1).applyMatrix4(m));
+   return !!overlayHit(rc);}catch(e){return false;}};
+ window.__vrOverlayHitMouse=e=>{try{const rc=new THREE.Raycaster();
+   rc.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,
+    -(e.clientY/innerHeight)*2+1),camera);
+   return !!overlayHit(rc);}catch(err){return false;}};
+ renderer.domElement.addEventListener('pointerup',e=>{
+   if(renderer.xr.isPresenting)return;
+   const rc=new THREE.Raycaster();
+   rc.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,
+    -(e.clientY/innerHeight)*2+1),camera);
+   activateOverlayHit(overlayHit(rc));});
  // clicks on menu/tutorial via controller trigger (UV)
  [0,1].forEach(i=>{try{const ctl=renderer.xr.getController(i);
   ctl.addEventListener('selectstart',()=>{
    const m=new THREE.Matrix4();m.identity().extractRotation(ctl.matrixWorld);
    const rc=new THREE.Raycaster(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
      new THREE.Vector3(0,0,-1).applyMatrix4(m));
-   const targets=[];if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
-   const hit=rc.intersectObjects(targets,false)[0];if(!hit||!hit.uv)return;
-   const isMenu=hit.object===menu;
-   const px=hit.uv.x*(isMenu?900:1100),py=(1-hit.uv.y)*(isMenu?1720:760);
-   const list=isMenu?hits:thits;
-   const b=list.find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
-   if(b)b.fn();});}catch(e){}});
+   activateOverlayHit(overlayHit(rc));});}catch(e){}});
  // locomotion + menu button polling (squeeze / Y-B; Quest system menu button is reserved)
- let prevBtn={},snapCool=0,teleCool=0,holdStart={};
- setInterval(()=>{const s=renderer.xr.getSession&&renderer.xr.getSession();if(!s)return;
-   snapCool=Math.max(0,snapCool-50);teleCool=Math.max(0,teleCool-50);
+ let prevBtn={},snapCool=0,teleCool=0,holdStart={},snapReady=true;
+ const pollLoco=dt=>{const s=renderer.xr.getSession&&renderer.xr.getSession();if(!s)return;
+   snapCool=Math.max(0,snapCool-dt*1000);teleCool=Math.max(0,teleCool-dt*1000);
    for(const src of s.inputSources){if(!src.gamepad)continue;
      const gp=src.gamepad,ax=gp.axes.length>=4?gp.axes[2]:gp.axes[0]||0,
            ay=gp.axes.length>=4?gp.axes[3]:gp.axes[1]||0;
@@ -593,28 +714,34 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
                    !!(gp.buttons[5]&&gp.buttons[5].pressed);
      if(menuBtn&&!prevBtn[key])setMenu(!menuOpen);
      prevBtn[key]=menuBtn;
-     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed)||
-                   !!(gp.buttons[5]&&gp.buttons[5].pressed);
+     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed); // thumbstick click only: squeeze/Y-B already have jobs
      if(holdBtn){if(!holdStart[key])holdStart[key]=Date.now();
        else if(Date.now()-holdStart[key]>1000){holdStart[key]=Date.now()+99999;recenter();}}
      else holdStart[key]=0;
-     if(!MOVE)continue;
+     if(!MOVE||menuOpen||tut.visible)continue;
      const yaw=new THREE.Euler().setFromQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
      const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
      const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
      if(src.handedness==='left'&&(Math.abs(ax)>.18||Math.abs(ay)>.18)){
-       if(loco==='teleport'){if(teleCool<=0){teleCool=450;
-         rig.position.addScaledVector(fwd,-Math.sign(ay)*1.2)
-                     .addScaledVector(right,Math.sign(ax)*1.2);}}
-       else{const sp=.055;
-         rig.position.addScaledVector(fwd,-ay*sp).addScaledVector(right,ax*sp);}
+       const dz=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82;
+       let mx=dz(ax),my=dz(ay);const mag=Math.hypot(mx,my);
+       if(mag>1){mx/=mag;my/=mag;}
+       if(loco==='teleport'){if(teleCool<=0&&(mx||my)){teleCool=550;
+         rig.position.addScaledVector(fwd,-Math.sign(my)*1.2)
+                     .addScaledVector(right,Math.sign(mx)*1.2);}}
+       else{const sp=1.1*dt;
+         rig.position.addScaledVector(fwd,-my*sp).addScaledVector(right,mx*sp);}
        rig.position.x=Math.max(-2.6,Math.min(2.6,rig.position.x));
        rig.position.z=Math.max(-1.6,Math.min(2.2,rig.position.z));}
      if(src.handedness==='right'){
-       if(Math.abs(ax)>.65&&snapCool<=0){snapCool=400;rig.rotation.y-=Math.sign(ax)*Math.PI/6;}
+       if(Math.abs(ax)<.3)snapReady=true;
+       else if(Math.abs(ax)>.65&&snapReady&&snapCool<=0){snapReady=false;snapCool=400;
+         rig.rotation.y-=Math.sign(ax)*Math.PI/6;}
        if(loco==='fly'&&Math.abs(ay)>.2)
-         rig.position.y=Math.max(-.6,Math.min(1.4,rig.position.y-ay*.045));}
-   }},50);
+         rig.position.y=Math.max(-.3,Math.min(1.3,rig.position.y-ay*.9*dt));}
+   }};
+ const prevTick=window.__vrTick;
+ window.__vrTick=(t,dt)=>{if(prevTick)prevTick(t,dt);pollLoco(Math.min(.05,dt||.016));};
 })();
 /* ===== hub world polish: 3D thumbnails, mascot, themed zones ===== */
 (function(){
@@ -682,9 +809,10 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
     new THREE.MeshBasicMaterial({map:tex,transparent:true}));
   sign.position.set(xOff,4.05,-5.2);sign.rotation.y=-xOff*.12;scene.add(sign);});
  /* string lights */
+ const bulbGeo=new THREE.SphereGeometry(.045,10,8),
+  bulbMats=[0xffd23c,0xff2d96,0x22d3ee,0x4ade80].map(c=>new THREE.MeshBasicMaterial({color:c}));
  for(let i=0;i<36;i++){const a=i/36*Math.PI*2;
-  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),
-    new THREE.MeshBasicMaterial({color:[0xffd23c,0xff2d96,0x22d3ee,0x4ade80][i%4]}));
+  const bulb=new THREE.Mesh(bulbGeo,bulbMats[i%4]);
   bulb.position.set(Math.sin(a)*6.4,4.25+Math.sin(i*2.2)*.14,-Math.cos(a)*6.4);
   scene.add(bulb);}
  /* popcorn mascot: bucket body, popcorn head, arms — waves + points */
@@ -717,7 +845,8 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
   foot.position.set(fx,.07,.08);foot.scale.y=.55;mascot.add(foot);});
  mascot.position.set(2.35,0,-3.1);mascot.rotation.y=-.5;scene.add(mascot);
  let greeted=false;
- setInterval(()=>{const t=performance.now()/1000;
+ const prevTick=window.__vrTick;
+ window.__vrTick=(t,dt)=>{if(prevTick)prevTick(t,dt);
   thumbs.forEach((th,i)=>{th.rotation.y=Math.sin(t*1.2+i)*.45;
     th.position.y=1.18+Math.sin(t*2+i*1.3)*.045;});
   mascot.position.y=Math.abs(Math.sin(t*2.4))*.07;
@@ -726,7 +855,7 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
   armL.rotation.z=-1.15+Math.sin(t*1.4)*.18;  /* pointing at cabinets */
   if(renderer.xr.isPresenting&&!greeted){greeted=true;
     hubSay('Hi! I am Pop. PLAY HERE cabinets play right here. PORTAL cabinets open standalone VR. Squeeze for the menu.');}
- },50);
+ };
 })();
 
 /* ===== Support: donate panel + labelled sponsor billboard (no fake ads) =====
@@ -782,6 +911,8 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
    navigator.clipboard.writeText(EMAIL).then(done,fail);else fail();}
  controllers.forEach(function(ctl){
   ctl.addEventListener('selectstart',function(){
+   if(window.__vrHitOverlay&&window.__vrHitOverlay(ctl))return;
+   if(window.__vrPanelHit&&window.__vrPanelHit(ctl))return;
    const m=new THREE.Matrix4().identity().extractRotation(ctl.matrixWorld);
    const rc=new THREE.Raycaster();
    rc.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
@@ -790,6 +921,8 @@ hubSay('Welcome to the PopMash VR arcade. ▶ PLAY HERE cabinets play right here
    if(hit)copyEmail(hit.object===donate.face?donate:sponsor);});});
  renderer.domElement.addEventListener('pointerup',function(e){
   if(renderer.xr.isPresenting)return;
+  if(window.__vrOverlayHitMouse&&window.__vrOverlayHitMouse(e))return;
+  if(window.__vrPanelHitMouse&&window.__vrPanelHitMouse(e))return;
   const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,
    -(e.clientY/innerHeight)*2+1);
   const rc=new THREE.Raycaster();rc.setFromCamera(mouse,camera);
