@@ -23,7 +23,7 @@ button.alt,a.alt{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(2
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
-<div id="ver">VR v1.1.1</div>
+<div id="ver">VR v1.1.2</div>
 <div id="ui">
 <h1>🍿 KERNAL KEEP VR</h1>
 <div id="status">Loading the pantry…</div>
@@ -224,6 +224,61 @@ function buildStatic(){
    s.position.set(wx-1.2+i*.4,WALL_H-.45-Math.sin(i/6*Math.PI)*.35,wz);scene.add(s);}});
 }
 buildStatic();
+/* Prominent thumbnail banner: drawn canvas (thumbnail art + exact title + PopMash), in-world only. */
+(function(){const c=document.createElement('canvas');c.width=1536;c.height=512;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,1536,512);g.addColorStop(0,'#160a3a');g.addColorStop(.55,'#3d0a4e');g.addColorStop(1,'#082a5e');
+x.beginPath();if(x.roundRect)x.roundRect(10,10,1516,492,54);else x.rect(10,10,1516,492);
+x.fillStyle=g;x.fill();x.lineWidth=14;x.strokeStyle='#ffd23c';x.stroke();
+x.beginPath();if(x.roundRect)x.roundRect(34,34,1468,444,40);else x.rect(34,34,1468,444);
+x.lineWidth=5;x.strokeStyle='#ff8c1a';x.stroke();
+x.save();x.beginPath();if(x.roundRect)x.roundRect(54,54,430,404,34);else x.rect(54,54,430,404);x.clip();
+const tg=x.createLinearGradient(0,54,0,458);tg.addColorStop(0,'#0b1e5e');tg.addColorStop(1,'#5e0a3a');
+x.fillStyle=tg;x.fillRect(54,54,430,404);
+
+/* thumbnail: castle keep, gold key, popcorn demon, torch glow */
+const mg=x.createRadialGradient(400,110,10,400,110,120);
+mg.addColorStop(0,'rgba(255,210,60,.85)');mg.addColorStop(1,'rgba(255,210,60,0)');
+x.fillStyle=mg;x.fillRect(270,0,214,240);
+x.fillStyle='#fff3b0';x.beginPath();x.arc(402,104,34,0,7);x.fill();
+x.fillStyle='#4a3358';x.fillRect(130,210,240,248);
+x.fillRect(96,150,76,308);x.fillRect(330,150,76,308);
+x.fillStyle='#2c1c3a';[96,330].forEach(tx=>{for(let i=0;i<3;i++)x.fillRect(tx+i*28,118,20,38);});
+for(let i=0;i<5;i++)x.fillRect(130+i*50,176,30,40);
+x.fillStyle='#ff5a28';x.beginPath();x.moveTo(250,92);x.lineTo(250,176);x.lineTo(322,128);x.closePath();x.fill();
+x.strokeStyle='#ffd23c';x.lineWidth=7;x.beginPath();x.moveTo(250,92);x.lineTo(250,182);x.stroke();
+x.fillStyle='#ffd97a';[[134,220],[368,220],[196,268],[282,268]].forEach(p=>x.fillRect(p[0],p[1],22,36));
+x.fillStyle='#160a12';x.beginPath();x.moveTo(206,458);x.lineTo(206,372);
+x.quadraticCurveTo(250,322,294,372);x.lineTo(294,458);x.closePath();x.fill();
+x.strokeStyle='#ffd23c';x.lineWidth=8;x.stroke();
+x.strokeStyle='#ffd23c';x.lineWidth=13;x.beginPath();x.arc(250,388,20,0,7);x.stroke();
+x.beginPath();x.moveTo(250,408);x.lineTo(250,446);x.moveTo(250,432);x.lineTo(272,432);x.stroke();
+/* popcorn demon peeking from the left tower */
+[[-26,0,30],[26,0,30],[0,-24,34]].forEach(p=>{x.fillStyle='#fff3c4';
+ x.beginPath();x.arc(134+p[0],300+p[1],p[2],0,7);x.fill();});
+x.fillStyle='#8a2be2';x.beginPath();x.moveTo(104,272);x.lineTo(88,232);x.lineTo(124,258);
+x.moveTo(164,272);x.lineTo(180,232);x.lineTo(144,258);x.fill();
+x.fillStyle='#c40000';x.beginPath();x.arc(120,296,7,0,7);x.arc(148,296,7,0,7);x.fill();
+x.restore();
+x.lineWidth=6;x.strokeStyle='#ffd23c';x.beginPath();
+if(x.roundRect)x.roundRect(54,54,430,404,34);else x.rect(54,54,430,404);x.stroke();
+function fit(t,maxW,weight,size){let s=size;x.font=weight+' '+s+'px system-ui,sans-serif';
+ while(x.measureText(t).width>maxW&&s>20){s-=4;x.font=weight+' '+s+'px system-ui,sans-serif'}return s}
+x.textAlign='left';x.textBaseline='alphabetic';
+x.fillStyle='#ffd23c';fit('🍿 PopMash',940,'900',66);x.fillText('🍿 PopMash',540,128);
+x.shadowColor='#ff8c1a';x.shadowBlur=30;x.fillStyle='#ffffff';
+fit('Kernal Keep',945,'900',158);x.fillText('Kernal Keep',536,286);x.shadowBlur=0;
+x.fillStyle='#ffe9a8';fit('Clear the pantry — find the gold key!',940,'800',52);x.fillText('Clear the pantry — find the gold key!',540,372);
+x.fillStyle='#ff8c1a';x.beginPath();if(x.roundRect)x.roundRect(540,398,210,62,31);else x.rect(540,398,210,62);x.fill();
+x.fillStyle='#ffffff';x.font='900 40px system-ui,sans-serif';x.textAlign='center';x.fillText('🥽 VR',645,442);
+const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+const frame=new THREE.Mesh(new THREE.PlaneGeometry(3.9+.16,1.3+.16),
+ new THREE.MeshBasicMaterial({color:0x1a0b2e}));
+frame.position.set(-14.9,2.05,-11.94-.03);frame.rotation.y=0;scene.add(frame);
+const banner=new THREE.Mesh(new THREE.PlaneGeometry(3.9,1.3),
+ new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+banner.position.set(-14.9,2.05,-11.94);banner.rotation.y=0;banner.name='popmash-thumbnail-banner';
+scene.add(banner);})();
+
 
 /* ---------- HUD (attached to camera) + message line ---------- */
 const hudCanvas=document.createElement('canvas');hudCanvas.width=1024;hudCanvas.height=300;
