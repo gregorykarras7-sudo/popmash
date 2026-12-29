@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookQR — QR Code Booking Pages for Local Businesses</title>
+<meta name="description" content="Put a QR code at your door. Customers scan, pick a service and time, and book in under a minute. No app, no line, no missed customers.">
+<meta name="theme-color" content="#0b5fff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b5fff'/%3E%3Crect x='18' y='18' width='26' height='26' rx='5' fill='white'/%3E%3Crect x='56' y='18' width='26' height='26' rx='5' fill='white'/%3E%3Crect x='18' y='56' width='26' height='26' rx='5' fill='white'/%3E%3Crect x='60' y='60' width='10' height='10' fill='white'/%3E%3Crect x='74' y='74' width='10' height='10' fill='white'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#0b5fff;--dark:#0a1633;--bg:#f4f7ff;--card:#fff;--mut:#5a6b8c;--line:#dbe4f5;--ok:#0a8a5f;--bad:#c0392b}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--dark);line-height:1.5}
+a{color:var(--blue);text-decoration:none}
+header{background:var(--dark);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+.logo{font-size:24px;font-weight:800;color:#fff}.logo span{color:#4da3ff}
+header nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+header nav a{color:#cfe0ff;font-weight:600;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+.hero{text-align:center;padding:44px 10px 30px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.12;letter-spacing:-.5px}
+.hero h1 em{color:var(--blue);font-style:normal}
+.hero p{font-size:clamp(16px,2.6vw,20px);color:var(--mut);max-width:640px;margin:16px auto 26px}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-size:17px;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn.small{padding:9px 16px;font-size:15px;border-radius:10px}
+.btn.grey{background:#e7edf9;color:var(--dark)}
+.btn.danger{background:#fdecea;color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:26px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(10,22,51,.05)}
+.card h3{margin-bottom:8px;font-size:19px}
+.card p{color:var(--mut)}
+.stepnum{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;font-weight:800;margin-bottom:10px}
+.price{font-size:52px;font-weight:800}.price small{font-size:18px;color:var(--mut);font-weight:600}
+ul.tick{list-style:none;margin:14px 0}ul.tick li{padding:5px 0 5px 28px;position:relative;color:var(--mut)}
+ul.tick li:before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+label{display:block;font-weight:700;margin:16px 0 6px;font-size:15px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.svcrow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.days label{margin:0;font-weight:600;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer}
+.days input{width:auto;margin-right:6px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin-top:10px}
+.slot{padding:12px 4px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;text-align:center}
+.slot.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.svcpick{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:15px;margin-bottom:10px;cursor:pointer;font-size:16px}
+.svcpick.sel{border-color:var(--blue);outline:2px solid var(--blue)}
+.svcpick b{font-size:17px}.svcpick span{color:var(--mut);float:right}
+.bizhead{text-align:center;padding:26px 14px;border-radius:18px;color:#fff;margin-bottom:20px}
+.bizhead h1{font-size:clamp(26px,5vw,38px)}
+.bizhead p{opacity:.92}
+.note{background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:13px 16px;color:#6b5510;margin:16px 0;font-size:15px}
+.err{background:#fdecea;border:1px solid #f3b8b1;border-radius:12px;padding:13px 16px;color:var(--bad);margin:16px 0;display:none}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{background:#eef3ff}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;background:#e7edf9;color:var(--dark)}
+.pill.done{background:#e2f5ec;color:var(--ok)}.pill.new{background:#e3ecff;color:var(--blue)}
+.sign{background:#fff;border:3px solid var(--dark);border-radius:22px;max-width:520px;margin:22px auto;padding:34px 26px;text-align:center}
+.sign h2{font-size:32px;line-height:1.15}
+.sign .sub{color:var(--mut);font-size:18px;margin:8px 0 18px}
+#qrbox{display:flex;justify-content:center;margin:14px auto}
+#qrbox img,#qrbox canvas{border:8px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.sign .url{word-break:break-all;font-size:13px;color:var(--mut);margin-top:14px}
+footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}
+.stat .card{text-align:center}.stat b{font-size:34px;display:block}
+@media print{header,footer,.noprint{display:none!important}body{background:#fff}.wrap{padding:0}.sign{border:none;margin:0 auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#/">Book<span>QR</span></a>
+  <nav>
+    <a href="#/">Home</a>
+    <a href="#/book/demo">Demo shop</a>
+    <a href="#/book/freelance-fencing">Fencing quotes</a>
+    <a href="#/dashboard">Dashboard</a>
+    <a href="#/signup">Get your QR sign</a>
+  </nav>
+</header>
+<main class="wrap" id="app"></main>
+<footer>BookQR by Coldwater Studios · <span id="ver">v1.0.0</span><br>
+<span style="font-size:13px">MVP: booking pages work on any phone, no app needed. Automatic text reminders and calendar sync are coming next.</span></footer>
+
+<script>
+var APP_VERSION='v1.0.0';
+var DEMOS={
+demo:{slug:'demo',name:'Midland Auto Care',type:'Auto repair',town:'Midland, Ontario',phone:'705-555-0142',email:'bookings@example.com',color:'#0b5fff',open:'08:00',close:'17:00',interval:60,days:[1,2,3,4,5,6],demo:true,demoText:'Demo shop — try booking!',
+services:[{name:'Oil change',mins:45,price:89},{name:'Tire swap (seasonal)',mins:60,price:70},{name:'Brake inspection',mins:45,price:0},{name:'Safety inspection',mins:90,price:150},{name:'General repair / diagnosis',mins:60,price:0}]},
+'freelance-fencing':{slug:'freelance-fencing',name:'Freelance Fencing',type:'Fence quotes & estimates',town:'Simcoe County, Ontario',phone:'705-730-8075',email:'freelancefencing7@gmail.com',color:'#1d6b3c',open:'08:00',close:'18:00',interval:60,days:[1,2,3,4,5,6],demo:true,demoText:'Test page — book a free quote visit',
+bookLabel:'Book my free quote visit',notesLabel:'Tell us about the job (fence type, rough length, address area)',
+services:[{name:'Fence quote / estimate visit',mins:60,price:0},{name:'Fence repair assessment',mins:45,price:0},{name:'Gate repair / adjustment',mins:45,price:0},{name:'Snow removal quote',mins:30,price:0},{name:'Deck / carpentry quote',mins:60,price:0}]}
+};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function businesses(){return store('bookqr_businesses')||[]}
+function bookings(){return store('bookqr_bookings')||[]}
+function slugify(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'shop'}
+function encCfg(b){try{return btoa(unescape(encodeURIComponent(JSON.stringify(b)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return ''}}
+function decCfg(s){try{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
+function bookURL(b){var base=location.href.split('#')[0];return base+'#/book/'+b.slug+(b.demo?'':'?c='+encCfg(b))}
+function findBiz(slug,cfg){if(DEMOS[slug])return DEMOS[slug];if(cfg){var d=decCfg(cfg);if(d&&d.name)return d}var all=businesses();for(var i=0;i<all.length;i++)if(all[i].slug===slug)return all[i];return null}
+function fmtTime(t){var p=t.split(':'),h=+p[0],m=p[1];var ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m+' '+ap}
+function fmtDate(ds){var d=new Date(ds+'T12:00:00');return d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+function todayStr(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function drawQR(el,text,size){el.innerHTML='';size=size||240;
+  if(window.QRCode){try{new QRCode(el,{text:text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});return}catch(e){}}
+  var img=document.createElement('img');img.width=size;img.height=size;img.alt='QR code';
+  img.src='https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&data='+encodeURIComponent(text);el.appendChild(img)}
+var app=document.getElementById('app');
+
+/* Landing */
+function viewHome(){
+app.innerHTML=
+'<section class="hero"><h1>Customers in a hurry?<br>Let them <em>scan and book.</em></h1>'+
+'<p>Put a BookQR sign at your door or counter. Customers scan the code, pick a service and a time, and book in under a minute — no app, no line, no lost customer.</p>'+
+'<a class="btn" href="#/signup">Get your QR sign</a> &nbsp; <a class="btn alt" href="#/book/demo">Try the demo shop</a></section>'+
+'<div class="grid">'+
+'<div class="card"><span class="stepnum">1</span><h3>Tell us about your shop</h3><p>Business name, services, hours. Takes about two minutes.</p></div>'+
+'<div class="card"><span class="stepnum">2</span><h3>We build your booking page</h3><p>Your own page is generated instantly, with your services and open times.</p></div>'+
+'<div class="card"><span class="stepnum">3</span><h3>Print your QR sign</h3><p>Door, counter, window, truck — anywhere a customer might walk away.</p></div>'+
+'</div>'+
+'<div class="grid"><div class="card"><h3>Built for busy local shops</h3><ul class="tick">'+
+'<li>Mechanics, salons, barbers, clinics, trades</li><li>Works on any phone — nothing to install</li>'+
+'<li>Customers book while you keep working</li><li>Dashboard shows every booking</li>'+
+'<li>Text and email reminders <b>coming soon</b></li></ul></div>'+
+'<div class="card" style="text-align:center"><h3>Simple pricing</h3><div class="price">$49<small>/month</small></div>'+
+'<p>One flat price. No per-booking fees.</p><ul class="tick" style="text-align:left">'+
+'<li>Booking page + QR sign</li><li>Unlimited bookings</li><li>Cancel anytime</li></ul>'+
+'<a class="btn" href="#/signup">Start now</a><p style="margin-top:10px;font-size:14px">No card needed to try it — set up your page first.</p></div></div>'+
+'<div class="grid"><div class="card" style="text-align:center"><h3>Demo: auto shop</h3><p style="margin-bottom:14px">Exactly what a customer sees after scanning your sign.</p><a class="btn alt" href="#/book/demo">Open demo booking page</a></div>'+
+'<div class="card" style="text-align:center"><h3>Test: Freelance Fencing quotes</h3><p style="margin-bottom:14px">Book a free fence quote visit — our own test page, live now.</p><a class="btn alt" href="#/book/freelance-fencing">Book a fencing quote</a> &nbsp;<a class="btn grey" href="#/sign/freelance-fencing">Its QR sign</a></div></div>';
+}
+
+/* Signup */
+function svcRow(name,mins,price){
+return '<div class="svcrow"><input class="svc-name" placeholder="Service name" value="'+esc(name||'')+'">'+
+'<input class="svc-mins" type="number" min="5" step="5" placeholder="Mins" value="'+(mins||'')+'">'+
+'<input class="svc-price" type="number" min="0" step="1" placeholder="$ price" value="'+(price===0?0:(price||''))+'">'+
+'<button type="button" class="btn grey small" onclick="this.parentNode.remove()">✕</button></div>'}
+function viewSignup(){
+var dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+app.innerHTML='<h1 style="margin-bottom:6px">Set up your booking page</h1><p style="color:var(--mut)">Fill this in and your page + QR sign are generated right away.</p>'+
+'<div class="err" id="err"></div><form id="su" class="card" style="margin-top:18px">'+
+'<label>Business name *</label><input id="f-name" required placeholder="e.g. Midland Auto Care">'+
+'<div class="row"><div><label>Type of business</label><select id="f-type"><option>Auto repair</option><option>Hair salon / barber</option><option>Clinic / wellness</option><option>Trades / home services</option><option>Fitness</option><option>Pet services</option><option>Other</option></select></div>'+
+'<div><label>Town / city</label><input id="f-town" placeholder="e.g. Midland, Ontario"></div></div>'+
+'<div class="row"><div><label>Shop phone (for booking texts)</label><input id="f-phone" type="tel" placeholder="705-555-0100"></div>'+
+'<div><label>Shop email</label><input id="f-email" type="email" placeholder="you@yourshop.ca"></div></div>'+
+'<label>Your services</label><div id="svcs">'+svcRow('',60,'')+svcRow('',30,'')+svcRow('',45,'')+'</div>'+
+'<button type="button" class="btn grey small" id="addsvc">+ Add service</button>'+
+'<div class="row"><div><label>Opens</label><input id="f-open" type="time" value="09:00"></div>'+
+'<div><label>Closes</label><input id="f-close" type="time" value="17:00"></div></div>'+
+'<div class="row"><div><label>Appointment start times every</label><select id="f-int"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60" selected>1 hour</option></select></div>'+
+'<div><label>Page colour</label><input id="f-color" type="color" value="#0b5fff" style="height:48px;padding:4px"></div></div>'+
+'<label>Open days</label><div class="days">'+dayNames.map(function(d,i){return '<label><input type="checkbox" class="f-day" value="'+i+'"'+(i>=1&&i<=5?' checked':'')+'>'+d+'</label>'}).join('')+'</div>'+
+'<div class="note"><b>$49/month</b> flat, cancel anytime. No card needed today — build your page and try it first. We\'ll set up payment with you when you\'re ready to go live.</div>'+
+'<button class="btn" type="submit" style="width:100%">Generate my booking page + QR sign</button></form>';
+document.getElementById('addsvc').onclick=function(){document.getElementById('svcs').insertAdjacentHTML('beforeend',svcRow('',30,''))};
+document.getElementById('su').onsubmit=function(e){e.preventDefault();
+ var name=document.getElementById('f-name').value.trim();
+ var svcs=[];document.querySelectorAll('.svcrow').forEach(function(r){
+   var n=r.querySelector('.svc-name').value.trim();if(!n)return;
+   svcs.push({name:n,mins:+r.querySelector('.svc-mins').value||30,price:+r.querySelector('.svc-price').value||0})});
+ var days=[];document.querySelectorAll('.f-day:checked').forEach(function(c){days.push(+c.value)});
+ var err=document.getElementById('err');
+ function fail(m){err.textContent=m;err.style.display='block';err.scrollIntoView({behavior:'smooth'})}
+ if(!name)return fail('Please enter your business name.');
+ if(!svcs.length)return fail('Please add at least one service.');
+ if(!days.length)return fail('Please pick at least one open day.');
+ var open=document.getElementById('f-open').value,close=document.getElementById('f-close').value;
+ if(open>=close)return fail('Closing time must be after opening time.');
+ var all=businesses(),slug=slugify(name),base=slug,n=2;
+ while(all.some(function(b){return b.slug===slug})||DEMOS[slug])slug=base+'-'+(n++);
+ var biz={slug:slug,name:name,type:document.getElementById('f-type').value,town:document.getElementById('f-town').value.trim(),
+  phone:document.getElementById('f-phone').value.trim(),email:document.getElementById('f-email').value.trim(),
+  color:document.getElementById('f-color').value,open:open,close:close,interval:+document.getElementById('f-int').value,
+  days:days,services:svcs,created:new Date().toISOString()};
+ all.push(biz);store('bookqr_businesses',all);
+ location.hash='#/sign/'+slug};
+}
+
+/* QR sign */
+function viewSign(slug){
+var b=findBiz(slug);if(!b)return viewHome();
+var url=bookURL(b);
+var sub=b.slug==='freelance-fencing'?'Scan to book your free fence quote':(b.demo?'Scan to book your appointment':'In a hurry? Scan to book your appointment');
+app.innerHTML='<h1 class="noprint">Your QR sign is ready 🎉</h1><p class="noprint" style="color:var(--mut)">Print it, put it at your door or counter, and customers can book on the spot.</p>'+
+'<div class="sign"><h2>'+esc(b.name)+'</h2><div class="sub">'+sub+'</div>'+
+'<div id="qrbox"></div><div style="font-size:19px;font-weight:700">📱 Point your phone camera at the code</div>'+
+'<div class="url">'+esc(url)+'</div></div>'+
+'<div class="noprint" style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'+
+'<button class="btn" onclick="window.print()">🖨 Print sign</button>'+
+'<button class="btn alt" id="copy">Copy booking link</button>'+
+'<a class="btn grey" href="#/book/'+b.slug+(b.demo?'':'?c='+encCfg(b))+'">Preview booking page</a>'+
+'<a class="btn grey" href="#/dashboard">Go to dashboard</a></div>'+
+'<p class="noprint" id="copied" style="text-align:center;color:var(--ok);font-weight:700;margin-top:12px"></p>';
+drawQR(document.getElementById('qrbox'),url,260);
+document.getElementById('copy').onclick=function(){
+ if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){document.getElementById('copied').textContent='Link copied ✓'});
+ else document.getElementById('copied').textContent=url};
+}
+
+/* Booking page */
+var sel={svc:null,date:todayStr(0),time:null};
+function viewBook(slug,cfg){
+var b=findBiz(slug,cfg);
+if(!b){app.innerHTML='<div class="card"><h2>Booking page not found</h2><p>Check the link, or <a href="#/signup">create your own booking page</a>.</p></div>';return}
+sel={svc:null,date:todayStr(0),time:null};
+app.innerHTML='<div class="bizhead" style="background:'+esc(b.color||'#0b5fff')+'"><h1>'+esc(b.name)+'</h1>'+
+'<p>'+esc(b.type||'')+(b.town?' · '+esc(b.town):'')+'</p><p>Open '+fmtTime(b.open)+' – '+fmtTime(b.close)+'</p>'+
+(b.demo?'<p style="margin-top:8px"><span class="pill">'+esc(b.demoText||'Demo')+'</span></p>':'')+'</div>'+
+'<div class="card"><h3>1. Pick a service</h3><div id="svclist" style="margin-top:12px">'+
+b.services.map(function(s,i){return '<button type="button" class="svcpick" data-i="'+i+'"><b>'+esc(s.name)+'</b><span>'+s.mins+' min'+(s.price?' · $'+s.price:' · Free')+'</span></button>'}).join('')+
+'</div><h3 style="margin-top:20px">2. Pick a day</h3>'+
+'<input type="date" id="b-date" min="'+todayStr(0)+'" max="'+todayStr(30)+'" value="'+todayStr(0)+'">'+
+'<p id="closedmsg" style="color:var(--bad);font-weight:600;margin-top:8px"></p>'+
+'<h3 style="margin-top:20px">3. Pick a time</h3><div class="slots" id="slots"></div>'+
+'<h3 style="margin-top:24px">4. Your details</h3>'+
+'<label>Your name *</label><input id="b-name" placeholder="Full name" autocomplete="name">'+
+'<label>Mobile phone *</label><input id="b-phone" type="tel" placeholder="705-555-0100" autocomplete="tel">'+
+'<label>'+esc(b.notesLabel||'Anything we should know?')+'</label><textarea id="b-notes" rows="2" placeholder="Optional"></textarea>'+
+'<div class="err" id="err"></div>'+
+'<button class="btn" id="b-go" style="width:100%;margin-top:18px;background:'+esc(b.color||'#0b5fff')+'">'+esc(b.bookLabel||'Book appointment')+'</button>'+
+'<p style="text-align:center;color:var(--mut);font-size:14px;margin-top:10px">Free to book · No account needed</p></div>';
+document.querySelectorAll('.svcpick').forEach(function(el){el.onclick=function(){
+ document.querySelectorAll('.svcpick').forEach(function(x){x.classList.remove('sel')});
+ el.classList.add('sel');sel.svc=+el.dataset.i}});
+var dateEl=document.getElementById('b-date');
+function renderSlots(){
+ sel.date=dateEl.value;sel.time=null;
+ var box=document.getElementById('slots'),msg=document.getElementById('closedmsg');
+ var dow=new Date(sel.date+'T12:00:00').getDay();
+ if(b.days.indexOf(dow)<0){box.innerHTML='';msg.textContent='Closed that day — please pick another day.';return}
+ msg.textContent='';
+ var taken=bookings().filter(function(x){return x.slug===b.slug&&x.date===sel.date&&x.status!=='cancelled'}).map(function(x){return x.time});
+ var now=new Date(),isToday=sel.date===todayStr(0),html='';
+ var o=b.open.split(':'),c=b.close.split(':');
+ var start=+o[0]*60+ +o[1],end=+c[0]*60+ +c[1];
+ for(var t=start;t<end;t+=b.interval){
+   var hh=String(Math.floor(t/60)).padStart(2,'0'),mm=String(t%60).padStart(2,'0'),tv=hh+':'+mm;
+   var past=isToday&&(t<=now.getHours()*60+now.getMinutes());
+   var dis=past||taken.indexOf(tv)>=0;
+   html+='<button type="button" class="slot" data-t="'+tv+'"'+(dis?' disabled':'')+'>'+fmtTime(tv)+'</button>'}
+ box.innerHTML=html||'<p>No times available that day.</p>';
+ box.querySelectorAll('.slot:not(:disabled)').forEach(function(el){el.onclick=function(){
+  box.querySelectorAll('.slot').forEach(function(x){x.classList.remove('sel')});
+  el.classList.add('sel');sel.time=el.dataset.t}})}
+dateEl.onchange=renderSlots;renderSlots();
+document.getElementById('b-go').onclick=function(){
+ var err=document.getElementById('err');
+ function fail(m){err.textContent=m;err.style.display='block';err.scrollIntoView({behavior:'smooth'})}
+ var name=document.getElementById('b-name').value.trim(),phone=document.getElementById('b-phone').value.trim();
+ if(sel.svc===null)return fail('Please pick a service.');
+ if(!sel.time)return fail('Please pick a time.');
+ if(!name)return fail('Please enter your name.');
+ if(phone.replace(/\D/g,'').length<7)return fail('Please enter a valid phone number.');
+ var svc=b.services[sel.svc];
+ var code='BK-'+Math.random().toString(36).slice(2,7).toUpperCase();
+ var bk={code:code,slug:b.slug,biz:b.name,service:svc.name,mins:svc.mins,price:svc.price,date:sel.date,time:sel.time,
+  name:name,phone:phone,notes:document.getElementById('b-notes').value.trim(),status:'new',created:new Date().toISOString()};
+ var all=bookings();all.push(bk);store('bookqr_bookings',all);
+ viewConfirm(b,bk)};
+}
+function viewConfirm(b,bk){
+var msg='Hi '+b.name+', I just booked online: '+bk.service+' on '+fmtDate(bk.date)+' at '+fmtTime(bk.time)+'. Name: '+bk.name+', '+bk.phone+'. Code '+bk.code+(bk.notes?'. Note: '+bk.notes:'');
+var sms=b.phone?'sms:'+b.phone.replace(/[^\d+]/g,'')+'?&body='+encodeURIComponent(msg):'';
+var mail=b.email?'mailto:'+b.email+'?subject='+encodeURIComponent('New booking '+bk.code+' — '+bk.service)+'&body='+encodeURIComponent(msg):'';
+app.innerHTML='<div class="card" style="text-align:center;padding:36px 22px"><div style="font-size:56px">✅</div>'+
+'<h1>You\'re booked, '+esc(bk.name.split(' ')[0])+'!</h1>'+
+'<p style="font-size:19px;margin:14px 0"><b>'+esc(bk.service)+'</b> at <b>'+esc(b.name)+'</b><br>'+fmtDate(bk.date)+' at '+fmtTime(bk.time)+
+(bk.price?'<br>$'+bk.price+' · ':'<br>Free · ')+bk.mins+' minutes</p>'+
+'<p>Booking code: <b style="font-size:20px">'+bk.code+'</b></p>'+
+'<div class="note" style="text-align:left">One last step so the shop sees it right away — tap below to text or email them your booking. Automatic alerts are coming soon.</div>'+
+'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'+
+(sms?'<a class="btn" href="'+sms+'">📱 Text the shop</a>':'')+
+(mail?'<a class="btn alt" href="'+mail+'">✉️ Email the shop</a>':'')+
+'<button class="btn grey" id="ics">📅 Add to calendar</button></div>'+
+'<p style="margin-top:20px"><a href="#/book/'+b.slug+(b.demo?'':'?c='+encCfg(b))+'">Book another appointment</a></p></div>';
+document.getElementById('ics').onclick=function(){
+ var dt=bk.date.replace(/-/g,'')+'T'+bk.time.replace(':','')+'00';
+ var end=new Date(bk.date+'T'+bk.time+':00');end.setMinutes(end.getMinutes()+bk.mins);
+ var de=end.getFullYear()+String(end.getMonth()+1).padStart(2,'0')+String(end.getDate()).padStart(2,'0')+'T'+String(end.getHours()).padStart(2,'0')+String(end.getMinutes()).padStart(2,'0')+'00';
+ var ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:'+bk.code+'@bookqr\r\nDTSTART:'+dt+'\r\nDTEND:'+de+'\r\nSUMMARY:'+bk.service+' at '+b.name+'\r\nDESCRIPTION:Booking code '+bk.code+'\r\nEND:VEVENT\r\nEND:VCALENDAR';
+ var a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.download='booking-'+bk.code+'.ics';a.click()};
+}
+
+/* Dashboard */
+function viewDashboard(){
+var biz=businesses(),bks=bookings().slice().sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+var upcoming=bks.filter(function(x){return x.date>=todayStr(0)&&x.status!=='cancelled'});
+app.innerHTML='<h1>Dashboard</h1><p style="color:var(--mut)">Your shops and bookings on this device.</p>'+
+'<div class="stat"><div class="card"><b>'+biz.length+'</b>booking pages</div>'+
+'<div class="card"><b>'+upcoming.length+'</b>upcoming bookings</div>'+
+'<div class="card"><b>'+bks.length+'</b>total bookings</div></div>'+
+'<div class="card" style="margin-bottom:14px"><h3>Freelance Fencing — test page</h3><p>Fence quote bookings · Simcoe County</p>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn small" href="#/sign/freelance-fencing">QR sign</a>'+
+'<a class="btn small alt" href="#/book/freelance-fencing">Quote booking page</a></div></div>'+
+(biz.length?biz.map(function(b){return '<div class="card" style="margin-bottom:14px"><h3>'+esc(b.name)+'</h3>'+
+'<p>'+esc(b.type||'')+(b.town?' · '+esc(b.town):'')+' · '+b.services.length+' services · '+fmtTime(b.open)+'–'+fmtTime(b.close)+'</p>'+
+'<p style="word-break:break-all;font-size:13px;margin:8px 0">'+esc(bookURL(b))+'</p>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn small" href="#/sign/'+b.slug+'">QR sign</a>'+
+'<a class="btn small alt" href="#/book/'+b.slug+'?c='+encCfg(b)+'">Booking page</a>'+
+'<button class="btn small danger" data-del="'+b.slug+'">Delete page</button></div></div>'}).join('')
+:'<div class="card"><h3>No booking page yet</h3><p style="margin-bottom:14px">Create one in about two minutes, or try the demo shop first.</p><a class="btn" href="#/signup">Create my booking page</a> &nbsp;<a class="btn alt" href="#/book/demo">Demo shop</a></div>')+
+'<h2 style="margin:26px 0 12px">Bookings</h2>'+
+(bks.length?'<div style="overflow-x:auto"><table><tr><th>When</th><th>Customer</th><th>Service</th><th>Shop</th><th>Status</th><th></th></tr>'+
+bks.map(function(x){return '<tr><td><b>'+fmtDate(x.date)+'</b><br>'+fmtTime(x.time)+'</td>'+
+'<td>'+esc(x.name)+'<br><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a>'+(x.notes?'<br><span style="color:var(--mut)">'+esc(x.notes)+'</span>':'')+'</td>'+
+'<td>'+esc(x.service)+(x.price?'<br>$'+x.price:'')+'<br><span style="color:var(--mut)">'+x.code+'</span></td>'+
+'<td>'+esc(x.biz)+'</td><td><span class="pill '+(x.status==='done'?'done':'new')+'">'+esc(x.status)+'</span></td>'+
+'<td style="white-space:nowrap"><button class="btn small grey" data-done="'+x.code+'">'+(x.status==='done'?'Reopen':'Done')+'</button> '+
+'<button class="btn small danger" data-cancel="'+x.code+'">Cancel</button></td></tr>'}).join('')+'</table></div>'
+:'<div class="card"><p>No bookings yet. Share your QR sign and they\'ll show up here.</p></div>')+
+'<div class="note">MVP note: bookings made on this device show here, and customers are prompted to text/email the shop so nothing is missed. Automatic shop alerts, reminders, and calendar sync are the next build.</div>';
+app.querySelectorAll('[data-del]').forEach(function(el){el.onclick=function(){
+ if(!confirm('Delete this booking page?'))return;
+ store('bookqr_businesses',businesses().filter(function(b){return b.slug!==el.dataset.del}));viewDashboard()}});
+app.querySelectorAll('[data-done]').forEach(function(el){el.onclick=function(){
+ var all=bookings();all.forEach(function(x){if(x.code===el.dataset.done)x.status=x.status==='done'?'new':'done'});
+ store('bookqr_bookings',all);viewDashboard()}});
+app.querySelectorAll('[data-cancel]').forEach(function(el){el.onclick=function(){
+ if(!confirm('Cancel this booking?'))return;
+ store('bookqr_bookings',bookings().filter(function(x){return x.code!==el.dataset.cancel}));viewDashboard()}});
+}
+
+/* Router */
+function route(){
+var h=location.hash.replace(/^#\/?/,'');
+var parts=h.split('?'),path=parts[0],qs=new URLSearchParams(parts[1]||'');
+window.scrollTo(0,0);
+if(path===''||path==='/')return viewHome();
+if(path==='signup')return viewSignup();
+if(path==='dashboard')return viewDashboard();
+if(path.indexOf('sign/')===0)return viewSign(path.slice(5));
+if(path.indexOf('book/')===0)return viewBook(path.slice(5),qs.get('c'));
+viewHome()}
+window.addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
