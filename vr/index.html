@@ -14,10 +14,10 @@ button{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight
 #games a{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:999px;font-weight:750;font-size:14px}
 #home{position:fixed;top:12px;left:12px;z-index:6;background:rgba(10,12,40,.8);color:#ffd23c;border:1px solid #ffd23c;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:900}
 #ver{position:fixed;top:14px;right:14px;z-index:6;opacity:.75;font-weight:800}
-#support{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:13px;opacity:.92}#support button{padding:8px 14px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,210,60,.7)}
+#micMeterWrap{display:inline-block;width:170px;height:16px;border:2px solid #ffd23c;border-radius:999px;overflow:hidden;background:#0f172a;vertical-align:middle}#micMeter{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#ffd23c,#ef4444);transition:width .08s linear}#micStatus{font-size:13px;color:#fde68a;font-weight:700;text-align:center;max-width:820px}#support{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:13px;opacity:.92}#support button{padding:8px 14px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,210,60,.7)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.0.9</div>
+</head><body><div id="scene"></div><a id="home" href="../">🍿 PopMash Home</a><div id="ver">VR v1.1.0</div>
 <div id="ui"><h1>POPMASH <span class="gold">VR ARCADE</span></h1><div class="sub">Walk up to a building and go through its door — or point at a door and pull the trigger. 9 doors are ▶ PLAY HERE (in-world), 4 are 🌀 PORTAL to standalone VR. Squeeze or Y/B for menu.</div>
 <button id="enter" disabled>Checking VR…</button><div id="status">Drag to look around in preview. Tap a building door to open its VR version, or use the list below — 2D links open the flat version.</div><nav id="games" aria-label="All games"></nav><div id="support"><button id="donateCopy" type="button">❤️ Donate — copy popmashgames@gmail.com</button><span>📣 Sponsor space available — your brand here: popmashgames@gmail.com</span></div></div>
 <script>document.getElementById('donateCopy').addEventListener('click',function(){var b=this;function done(){b.textContent='❤️ Email copied ✓ Thank you!';}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText('popmashgames@gmail.com').then(done,function(){b.textContent='❤️ popmashgames@gmail.com';});else b.textContent='❤️ popmashgames@gmail.com';});</script>
@@ -246,21 +246,269 @@ function paintHubBtns(){bN.textContent='🔊 Narrator '+(hubNarr?'ON':'OFF');
  bV.textContent='🎤 Voice '+(hubVoice?'ON':'OFF');}
 bN.onclick=()=>{hubNarr=!hubNarr;localStorage.setItem('popmash-vr-narrator-hub',hubNarr?'1':'0');
  paintHubBtns();if(hubNarr)hubSay('Narrator on.');};
-let hubRec=null,hubRecErrs=0;
-function hubStartRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR||hubRec||!hubVoice)return;try{hubRec=new SR();hubRec.lang='en-CA';hubRec.continuous=true;
+let hubRec=null,hubRecErrs=0,hubRecLang='en-CA',hubMicOk=false,hubRecWanted=false;
+// ---- Mic fallback: permission test, level meter, hold-to-talk test ----
+// Quest Browser only gained the Web Speech Recognition API in its
+// Dec 14, 2026 update (Chromium 158); older builds have no constructor
+// or a stub whose service refuses, and the mic permission prompt cannot
+// be answered inside immersive VR. getUserMedia can prove the mic and
+// permission work and show a level, and MediaRecorder can capture a
+// short local test clip, but neither transcribes. No audio is sent
+// anywhere; the test clip lives only in memory until deleted/reload.
+let hubMicTestOn=false,hubMicLevelPct=0,hubPttOn=false,hubPttSecs=0;
+let hubMicStream=null,hubMicCtx=null,hubMicAnalyser=null,hubMicTimer=null,hubMicPeak=0,hubMicStartedAt=0;
+let hubPttRecorder=null,hubPttChunks=[],hubPttUrl=null,hubPttStartedAt=0,hubPttTimer=null;
+const bMic=document.createElement('button');bMic.textContent='🎤 Mic test';
+const bPtt=document.createElement('button');bPtt.textContent='⏺ Hold to talk (test only)';
+const micMeterWrap=document.createElement('span');micMeterWrap.id='micMeterWrap';
+const micMeter=document.createElement('span');micMeter.id='micMeter';micMeterWrap.appendChild(micMeter);
+const micLevel=document.createElement('span');micLevel.textContent='mic level 0%';
+const bPttPlay=document.createElement('button');bPttPlay.textContent='▶ Play test recording';bPttPlay.hidden=true;
+const bPttDelete=document.createElement('button');bPttDelete.textContent='🗑 Delete recording';bPttDelete.hidden=true;
+const micStatus=document.createElement('div');micStatus.id='micStatus';
+function setMicStatus(s){micStatus.textContent=s;}
+function hubSR(){return window.SpeechRecognition||window.webkitSpeechRecognition;}
+function micDiagText(){
+ return '🎤 Speech recognition: '+(hubSR()?'present in this browser':'NOT in this browser')
+  +' · Mic capture (getUserMedia): '
+  +((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?'available':'unavailable')
+  +' · Secure page: '+(window.isSecureContext?'yes':'no')
+  +'. Run 🎤 Mic test before entering VR to allow the mic and see the '
+  +'level. If the level moves but voice commands fail, the recognizer '
+  +'— not your mic — is unavailable; update Quest Browser itself '
+  +'(Dec 2026 / Chromium 158 or newer; an OS update alone may not '
+  +'update the Browser app). Point + trigger on a door always works. '
+  +'When you turn Voice on, the browser recognition service may '
+  +'process your audio (on-device or its cloud service, depending on '
+  +'headset/browser); Mic test and hold-to-talk never send audio.';}
+function levelBars(pct){const n=Math.round(pct/10);
+ return '█'.repeat(n)+'░'.repeat(10-n);}
+function micErrorText(e){const name=e&&e.name;
+ if(name==='NotAllowedError'||name==='SecurityError')
+  return '🎤 Microphone blocked. In Quest Browser (outside VR) open '
+   +'site settings for this page (lock / ⋮ menu) and allow Microphone, '
+   +'check the headset mic is not muted, then run Mic test again.';
+ if(name==='NotFoundError'||name==='OverconstrainedError')
+  return '🎤 No microphone found — check the headset mic is not muted, '
+   +'then run Mic test again.';
+ if(name==='NotReadableError')
+  return '🎤 Microphone is busy or unreadable — another app or Meta AI '
+   +'may be holding it. Close that, then run Mic test again.';
+ return '🎤 Microphone could not start ('+(name||'unknown')+'). Run '
+  +'Mic test outside VR and allow mic for this site.';}
+async function micPermissionState(){
+ try{if(navigator.permissions&&navigator.permissions.query){
+  const s=await navigator.permissions.query({name:'microphone'});
+  return s.state;}}catch(e){}
+ return 'unknown';}
+async function ensureMicAllowed(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  const m='🎤 Mic capture is not available in this browser, so no '
+   +'level test or recording is possible here. Point + trigger on a '
+   +'door still works.';
+  setMicStatus(m);hubSay(m);return false;}
+ if(renderer.xr.isPresenting&&!hubMicOk){
+  const state=await micPermissionState();
+  if(state!=='granted'){
+   const m='🎤 Microphone permission is not granted yet, and the '
+    +'prompt cannot be answered inside VR. Exit VR, run 🎤 Mic test '
+    +'on the page and allow the mic, then re-enter VR.';
+   setMicStatus(m);hubSay(m);return false;}}
+ return true;}
+function stopMicStream(){
+ if(hubMicTimer){clearInterval(hubMicTimer);hubMicTimer=null;}
+ if(hubMicStream){hubMicStream.getTracks().forEach(tr=>{try{tr.stop();}catch(e){}});hubMicStream=null;}
+ if(hubMicCtx){try{hubMicCtx.close();}catch(e){}hubMicCtx=null;}
+ hubMicAnalyser=null;hubMicTestOn=false;hubMicLevelPct=0;
+ micMeter.style.width='0%';micLevel.textContent='mic level 0%';
+ bMic.textContent='🎤 Mic test';
+ if(window.__vrMenuRedraw)window.__vrMenuRedraw();}
+async function toggleMicTest(){
+ if(hubMicTestOn){const peak=hubMicPeak;stopMicStream();
+  const m='🎤 Mic test stopped. Peak level '+peak+'%. '
+   +(peak>3?'Your mic works — if voice commands still fail, speech '
+     +'recognition is the unavailable part.':'No sound was picked up — '
+     +'check headset mic mute and speak closer / louder.');
+  setMicStatus(m);hubSay(m);return;}
+ if(hubPttOn){setMicStatus('🎤 Stop the hold-to-talk test first.');return;}
+ if(!await ensureMicAllowed())return;
+ setMicStatus('🎤 Asking for microphone permission — choose Allow, then speak…');
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia(
+   {audio:{echoCancellation:true,noiseSuppression:true}});}
+ catch(e){const m=micErrorText(e);setMicStatus(m);hubSay(m);return;}
+ hubMicOk=true;hubMicStream=stream;hubMicTestOn=true;hubMicPeak=0;
+ hubMicStartedAt=Date.now();
+ try{hubMicCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(hubMicCtx.state==='suspended')await hubMicCtx.resume();
+  const src=hubMicCtx.createMediaStreamSource(stream);
+  hubMicAnalyser=hubMicCtx.createAnalyser();hubMicAnalyser.fftSize=512;
+  src.connect(hubMicAnalyser);}catch(e){hubMicAnalyser=null;}
+ bMic.textContent='⏹ Stop mic test';
+ setMicStatus('🎤 Mic allowed — speak now. Level meter is live; '
+  +'nothing is recorded or sent. Test stops itself after 10 seconds.');
+ hubSay('Microphone allowed. Speak now and watch the level meter.');
+ let lastMenu=0;
+ hubMicTimer=setInterval(()=>{
+  let pct=0;
+  if(hubMicAnalyser){const data=new Uint8Array(hubMicAnalyser.fftSize);
+   hubMicAnalyser.getByteTimeDomainData(data);
+   let sum=0;for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v;}
+   pct=Math.min(100,Math.round(Math.sqrt(sum/data.length)*320));}
+  hubMicLevelPct=pct;if(pct>hubMicPeak)hubMicPeak=pct;
+  micMeter.style.width=pct+'%';
+  micLevel.textContent='mic level '+pct+'% (peak '+hubMicPeak+'%) '
+   +levelBars(pct);
+  const now=Date.now();
+  if(now-lastMenu>400){lastMenu=now;
+   if(window.__vrMenuRedraw)window.__vrMenuRedraw();}
+  if(now-hubMicStartedAt>10000)toggleMicTest();
+ },100);}
+async function startPtt(){
+ if(hubPttOn||hubMicTestOn)return;
+ if(!await ensureMicAllowed())return;
+ if(!window.MediaRecorder){
+  const m='🎤 Recording is not supported in this browser (no '
+   +'MediaRecorder), and there is no transcription fallback here. '
+   +'Use Mic test for the level, and point + trigger to play.';
+  setMicStatus(m);hubSay(m);return;}
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
+ catch(e){const m=micErrorText(e);setMicStatus(m);hubSay(m);return;}
+ hubMicOk=true;hubMicStream=stream;hubPttChunks=[];hubPttOn=true;
+ hubPttStartedAt=Date.now();
+ try{hubPttRecorder=new MediaRecorder(stream);}catch(e){
+  stopMicStream();hubPttOn=false;
+  setMicStatus('🎤 Recording could not start in this browser.');return;}
+ hubPttRecorder.ondataavailable=e=>{if(e.data&&e.data.size)hubPttChunks.push(e.data);};
+ hubPttRecorder.onstop=()=>{
+  const secs=Math.max(1,Math.round((Date.now()-hubPttStartedAt)/1000));
+  if(hubPttUrl)URL.revokeObjectURL(hubPttUrl);
+  const blob=new Blob(hubPttChunks,{type:hubPttRecorder.mimeType||'audio/webm'});
+  hubPttUrl=URL.createObjectURL(blob);hubPttSecs=secs;hubPttOn=false;
+  if(hubMicStream){hubMicStream.getTracks().forEach(tr=>{try{tr.stop();}catch(e){}});hubMicStream=null;}
+  bPttPlay.hidden=false;bPttDelete.hidden=false;
+  const m='⏺ Test recording saved on this device only ('+secs+'s, '
+   +Math.max(1,Math.round(blob.size/1024))+' KB). It was NOT '
+   +'transcribed and NOT sent anywhere — playback is local, Delete '
+   +'or reload clears it.';
+  setMicStatus(m);hubSay(m);
+  if(window.__vrMenuRedraw)window.__vrMenuRedraw();};
+ hubPttRecorder.start();
+ const m='⏺ Recording test clip… speak, then release / tap stop. '
+  +'Local only — no transcription, nothing sent.';
+ setMicStatus(m);hubSay(m);
+ if(window.__vrMenuRedraw)window.__vrMenuRedraw();
+ clearTimeout(hubPttTimer);hubPttTimer=setTimeout(stopPtt,15000);}
+function stopPtt(){clearTimeout(hubPttTimer);
+ if(hubPttRecorder&&hubPttOn){try{hubPttRecorder.stop();}catch(e){hubPttOn=false;}}}
+function playPtt(){
+ if(!hubPttUrl){const m='▶ No test recording yet — hold ⏺ Hold to '
+   +'talk, speak, then release.';
+  setMicStatus(m);hubSay(m);return;}
+ try{new Audio(hubPttUrl).play();
+  setMicStatus('▶ Playing your local test recording ('+hubPttSecs+'s).');}
+ catch(e){setMicStatus('▶ Playback failed in this browser.');}}
+function deletePtt(){
+ if(hubPttUrl)URL.revokeObjectURL(hubPttUrl);
+ hubPttUrl=null;hubPttChunks=[];hubPttSecs=0;
+ bPttPlay.hidden=true;bPttDelete.hidden=true;
+ setMicStatus('🗑 Test recording deleted. Nothing was sent anywhere.');
+ if(window.__vrMenuRedraw)window.__vrMenuRedraw();}
+bMic.onclick=()=>toggleMicTest();
+bPtt.addEventListener('pointerdown',e=>{e.preventDefault();startPtt();});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>
+ bPtt.addEventListener(ev,()=>stopPtt()));
+bPttPlay.onclick=()=>playPtt();
+bPttDelete.onclick=()=>deletePtt();
+window.__vrMicTest=()=>toggleMicTest();
+window.__vrPttToggle=()=>hubPttOn?stopPtt():startPtt();
+window.__vrPttPlay=()=>playPtt();
+window.__vrMicInfo=()=>{const m=micDiagText();setMicStatus(m);hubSay(m);};
+window.__vrMicLabel=()=>hubMicTestOn
+ ?('🎤 Mic level '+hubMicLevelPct+'% '+levelBars(hubMicLevelPct)+' — tap to stop')
+ :'🎤 Mic test (level meter)';
+window.__vrPttLabel=()=>hubPttOn?'⏺ Recording test… tap to stop'
+ :(hubPttSecs?'⏺ Hold-to-talk test ('+hubPttSecs+'s on device)'
+  :'⏺ Hold-to-talk test (no transcription)');
+function hubVoiceOff(msg){hubVoice=false;hubRecWanted=false;
+ localStorage.setItem('popmash-vr-voice-hub','0');paintHubBtns();
+ if(msg){setMicStatus(msg);hubSay(msg);}}
+function hubStartRec(){
+ const SR=hubSR();
+ if(!hubVoice||hubRec)return;
+ if(!SR){hubVoiceOff('🎤 Voice recognition is not available in this '
+   +'browser — there is no speech-to-text here, so voice commands '
+   +'cannot work yet. Update Quest Browser (Dec 14, 2026 Chromium 158 '
+   +'added it), run 🎤 Mic test before entering VR to allow the mic, '
+   +'then turn Voice on again. Point + trigger on a door always works.');
+  return;}
+ hubRecWanted=true;
+ // Preflight the mic outside VR, where the permission prompt can be
+ // seen; inside VR only start when permission is already granted.
+ if(!hubMicOk){
+  if(renderer.xr.isPresenting){
+   micPermissionState().then(state=>{
+    if(state==='granted'){hubMicOk=true;hubStartRec();}
+    else hubVoiceOff('🎤 Microphone permission is not granted yet, '
+     +'and the prompt cannot be answered inside VR. Exit VR, run '
+     +'🎤 Mic test and allow the mic, then turn Voice on again.');});
+   return;}
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+   setMicStatus('🎤 Allow microphone access, then say a game name…');
+   navigator.mediaDevices.getUserMedia({audio:true})
+    .then(stream=>{stream.getTracks().forEach(tr=>tr.stop());
+     hubMicOk=true;hubStartRec();})
+    .catch(e=>hubVoiceOff(micErrorText(e)));
+   return;}}
+ try{hubRec=new SR();hubRec.lang=hubRecLang;hubRec.continuous=true;
+  hubRec.interimResults=false;
   hubRec.onresult=e=>{hubRecErrs=0;for(let i=e.resultIndex;i<e.results.length;i++)
     if(e.results[i].isFinal)hubCommand(e.results[i][0].transcript);};
-  hubRec.onend=()=>{hubRec=null;if(hubVoice&&hubRecErrs<5)setTimeout(hubStartRec,600);};
-  hubRec.onerror=e=>{hubRecErrs++;
-   if(e&&(e.error==='not-allowed'||e.error==='service-not-allowed')){
-    hubVoice=false;localStorage.setItem('popmash-vr-voice-hub','0');paintHubBtns();
-    hubSay('Microphone blocked — allow mic for this site, then turn Voice on again.');}};
-  hubRec.start();}catch(e){hubRec=null;}}
+  hubRec.onend=()=>{hubRec=null;
+   if(hubVoice&&hubRecWanted&&hubRecErrs<5)
+    setTimeout(hubStartRec,600);};
+  hubRec.onerror=e=>{const err=e&&e.error;
+   if(err==='aborted')return;
+   if(err==='not-allowed'){hubMicOk=false;
+    hubVoiceOff('🎤 Microphone permission needed. Exit VR, run '
+     +'🎤 Mic test and allow mic for this site (check headset mic '
+     +'mute), then turn Voice on again.');return;}
+   if(err==='service-not-allowed'){
+    hubVoiceOff('🎤 This browser has a speech-recognition object but '
+     +'its recognition service refused (service-not-allowed) — often '
+     +'an older or still-rolling-out Quest Browser. Run 🎤 Mic test: '
+     +'if the level moves, your mic is fine and the recognizer is '
+     +'the problem. Point + trigger on a door meanwhile.');return;}
+   if(err==='audio-capture'){
+    hubVoiceOff('🎤 No microphone found — check the headset mic is '
+     +'not muted, run 🎤 Mic test, then turn Voice on again.');return;}
+   if(err==='language-not-supported'&&hubRecLang!=='en-US'){
+    hubRecLang='en-US';hubRecErrs=0;
+    setMicStatus('🎤 Retrying voice in en-US…');return;}
+   hubRecErrs++;
+   if(hubRecErrs>=5)hubVoiceOff('🎤 Voice stopped after repeated '
+    +'errors ('+(err||'unknown')+'). Run 🎤 Mic test before VR, '
+    +'update Quest Browser, then turn Voice on again. Point + '
+    +'trigger on a door always works.');};
+  hubRec.start();
+  setMicStatus('🎤 Voice listening — say a game name, “close game” '
+   +'or “menu”. Ordinary speech is ignored.');
+ }catch(e){hubRec=null;
+  hubVoiceOff('🎤 Voice could not start in this browser. Run 🎤 Mic '
+   +'test before VR and update Quest Browser (Dec 2026 or newer).');}}
 bV.onclick=()=>{hubVoice=!hubVoice;localStorage.setItem('popmash-vr-voice-hub',hubVoice?'1':'0');
- paintHubBtns();if(hubVoice)hubStartRec();
- else if(hubRec){try{hubRec.onend=null;hubRec.stop();}catch(e){}hubRec=null;}};
+ paintHubBtns();if(hubVoice){hubRecErrs=0;hubStartRec();}
+ else{hubRecWanted=false;
+  if(hubRec){try{hubRec.onend=null;hubRec.stop();}catch(e){}hubRec=null;}}};
 paintHubBtns();hubUi.appendChild(bN);hubUi.appendChild(bV);
+hubUi.appendChild(bMic);hubUi.appendChild(bPtt);hubUi.appendChild(micMeterWrap);
+hubUi.appendChild(micLevel);hubUi.appendChild(bPttPlay);hubUi.appendChild(bPttDelete);
+hubUi.appendChild(micStatus);
+setMicStatus(micDiagText());
+micPermissionState().then(state=>{
+ if(state==='granted')hubMicOk=true;
+ setMicStatus(micDiagText()+' Mic permission: '+state+'.');});
 // Voice remembered ON starts on the first tap/key, not a surprise mic prompt on load.
 if(hubVoice){const kick=()=>hubStartRec();
  addEventListener('pointerdown',kick,{once:true});addEventListener('keydown',kick,{once:true});}
@@ -688,7 +936,11 @@ hubSay('Welcome to PopMash street. Walk through a building door to play. ▶ PLA
         drawMenu();}]],
     '🎤 Voice':[
       ['🔊 Narrator: '+(narrState()?'ON':'OFF'),()=>{const b=domBtn('Narrator');if(b)b.click();drawMenu();}],
-      ['🎤 Voice commands: '+(voiceState()?'ON':'OFF'),()=>{const b=domBtn('Voice');if(b)b.click();drawMenu();}]],
+      ['🎤 Voice commands: '+(voiceState()?'ON':'OFF'),()=>{const b=domBtn('Voice');if(b)b.click();drawMenu();}],
+      [window.__vrMicLabel?window.__vrMicLabel():'🎤 Mic test (level meter)',()=>{if(window.__vrMicTest)window.__vrMicTest();drawMenu();}],
+      [window.__vrPttLabel?window.__vrPttLabel():'⏺ Hold-to-talk test (no transcription)',()=>{if(window.__vrPttToggle)window.__vrPttToggle();drawMenu();}],
+      ['▶ Play test recording',()=>{if(window.__vrPttPlay)window.__vrPttPlay();}],
+      ['🎤 Voice not working? Mic help',()=>{if(window.__vrMicInfo)window.__vrMicInfo();}]],
     '❓ Help':[
       ['🎓 Tutorial (step by step)',()=>{setMenu(false);showTut(0);}],
       ['👋 How to play',()=>{setMenu(false);showTut(0);}]]};
@@ -705,7 +957,7 @@ hubSay('Welcome to PopMash street. Walk through a building door to play. ▶ PLA
  window.__vrOverlayOpen=()=>menuOpen||tut.visible;
  window.__vrSoundOn=()=>soundOn;
  // tutorial / welcome panel
- const STEPS=[["\ud83d\udc4b Welcome to PopMash VR!", "This is PopMash street — every game is a building with its own door. Walk up and step through the door, or point at it and pull the trigger. PLAY HERE doors play right here without leaving VR. PORTAL doors open a standalone VR page \u2014 the headset session restarts there, because Quest ends WebXR when a page changes."], ["\ud83c\udfae Controls", "Walk to a door and step through it, or point a controller at a door and pull the trigger. In a game, trigger taps the panel. Left thumbstick moves, right thumbstick snap-turns. Move modes \u2014 smooth, fly, teleport steps \u2014 are in Settings. No forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip or press Y / B for the menu: Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice on in the Voice menu, remembered on this device. Say a game name, close game, or menu. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done, pick a building, and step through its door. Reopen this tutorial from Help any time."]];
+ const STEPS=[["\ud83d\udc4b Welcome to PopMash VR!", "This is PopMash street — every game is a building with its own door. Walk up and step through the door, or point at it and pull the trigger. PLAY HERE doors play right here without leaving VR. PORTAL doors open a standalone VR page \u2014 the headset session restarts there, because Quest ends WebXR when a page changes."], ["\ud83c\udfae Controls", "Walk to a door and step through it, or point a controller at a door and pull the trigger. In a game, trigger taps the panel. Left thumbstick moves, right thumbstick snap-turns. Move modes \u2014 smooth, fly, teleport steps \u2014 are in Settings. No forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip or press Y / B for the menu: Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice on in the Voice menu, remembered on this device. Say a game name, close game, or menu. Ordinary speech is ignored. Voice needs Quest Browser Dec 2026 or newer and mic permission allowed before entering VR — if it cannot listen, run Mic test on the page first for permission and a live level meter. The hold-to-talk test records on this device only, never transcribed or sent. Point + trigger on a door always works."], ["\u2714 Ready", "Tap Done, pick a building, and step through its door. Reopen this tutorial from Help any time."]];
  const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
  const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
  const tut=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.17),
@@ -738,6 +990,7 @@ hubSay('Welcome to PopMash street. Walk through a building door to play. ▶ PLA
  function endTut(){tut.visible=false;localStorage.setItem(TK,'1');}
  window.__vrTutorial=()=>showTut(0);
  window.__vrMenu=()=>setMenu(!menuOpen);
+ window.__vrMenuRedraw=()=>{if(menuOpen)drawMenu();};
  applyPanel();if(localStorage.getItem(TK)!=='1')showTut(0);
  drawMenu();
  // DOM menu button too
