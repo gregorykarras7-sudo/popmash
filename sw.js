@@ -1,4 +1,4 @@
-const CACHE = "popmash-v1.5.4";
+const CACHE = "popmash-v1.5.6";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./og-card.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -23,11 +23,13 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req, { cache: "no-store" })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("./index.html", copy));
+          if (url.pathname === "/" || url.pathname.endsWith("/index.html")) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put("./index.html", copy));
+          }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
     );
     return;
   }
