@@ -128,13 +128,13 @@ details li{margin:7px 0;line-height:1.45}
 <li>❤️ Hearts heal, 🧈 butter gives armour, 🔶 shells are ammo. Your run saves when you pause or leave — Resume picks it back up.</li>
 </ul></details>
 
-<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.3</span></div>
+<div class="foot">Kernal Keep · a <a href="https://popmash.pages.dev/?src=kernalkeep">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.1.4</span></div>
 </div>
 <nav><a class="home" href="https://popmash.pages.dev/?src=kernalkeep-home">🏠 PopMash Home</a></nav>
 
 <script>
 "use strict";
-var APP_VERSION='v1.1.3';
+var APP_VERSION='v1.1.4';
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var W=960,H=540,HOR=H/2;
 function $(id){return document.getElementById(id)}
@@ -371,15 +371,16 @@ function use(){
  }
  showMsg('Nothing to use here — face a door or the exit portal');
 }
+function releaseMouse(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}document.body.style.cursor='auto';var o=$('msgOverlay');if(o)o.style.cursor='auto';setTimeout(function(){var b=$('msgMain');if(b&&state==='msg'&&!$('msgOverlay').classList.contains('hidden'))b.focus()},30)}
 function levelComplete(){
- resetInputs();
+ resetInputs();releaseMouse();
  var bonus=500+G.level*250;G.score+=bonus;
  beep(660,.16,'square',.1);setTimeout(function(){beep(880,.22,'square',.1)},140);
  if(G.level>=2){winGame();return}
  state='msg';saveRun();
  $('msgTitle').textContent='🏰 Level cleared!';
  $('msgText').textContent='+'+bonus+' bonus · Score '+G.score.toLocaleString()+' · Health topped up. The demons get hungrier…';
- $('msgMain').textContent='▶ Next level';
+ $('msgMain').textContent='▶ Next level (Enter)';
  $('msgOverlay').classList.remove('hidden');$('touch').classList.add('hidden');
  $('msgMain').onclick=function(){$('msgOverlay').classList.add('hidden');loadLevel(G.level+1,false);startPlay()};
 }
@@ -388,7 +389,7 @@ function endScore(){
  updatePills();
 }
 function winGame(){
- resetInputs();
+ resetInputs();releaseMouse();
  state='msg';localStorage.removeItem('kk_save');
  var timeBonus=Math.max(0,900-Math.floor(G.time))*2;G.score+=timeBonus;endScore();
  $('msgTitle').textContent='👑 Castle cleared!';
@@ -400,7 +401,7 @@ function winGame(){
   PopMashLeaderboard.promptWin(Math.min(1000,200+G.score/20|0),G.runId,G.score,'⭐ '+G.score.toLocaleString()+' · 👑 Castle cleared on '+DIFF[G.diff].label,'👑 You win!');
 }
 function gameOver(){
- resetInputs();
+ resetInputs();releaseMouse();
  state='msg';localStorage.removeItem('kk_save');endScore();noiseHit(.5,.25);
  $('msgTitle').textContent='🍿 You got popped!';
  $('msgText').textContent='Reached '+LEVELS[G.level].name+' · '+G.kills+' demons popped · Score '+G.score.toLocaleString();
@@ -420,7 +421,7 @@ function startPlay(){
  $('touch').classList.remove('hidden');updatePills();
 }
 function pauseGame(){
- if(state!=='playing')return;resetInputs();state='msg';saveRun();
+ if(state!=='playing')return;resetInputs();releaseMouse();state='msg';saveRun();
  $('msgTitle').textContent='⏸️ Paused';
  $('msgText').textContent=LEVELS[G.level].name+' · Score '+G.score.toLocaleString()+' · Run saved.';
  $('msgMain').textContent='▶ Keep going';
@@ -672,6 +673,7 @@ syncToggles();
 window.addEventListener('keydown',function(e){
  var k=e.key.toLowerCase();keys[k]=true;
  if([' ','arrowup','arrowdown','arrowleft','arrowright'].indexOf(k)>=0)e.preventDefault();
+ if(k==='enter'&&state==='msg'&&!$('msgOverlay').classList.contains('hidden')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();if(!e.repeat)$('msgMain').click();return}
  if(state!=='playing')return;
  if(k===' ')firing=true;
  if(e.repeat)return;
@@ -943,7 +945,7 @@ window.PopMashLeaderboard={record:record,promptWin:promptWin,noteBest:noteBest,s
 if(S.optIn)setTimeout(function(){publish(false)},800);
 })();
 </script>
-<!-- PopMash Support & Suggest popup v1.1.3 -->
+<!-- PopMash Support & Suggest popup v1.1.4 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -971,7 +973,7 @@ if(S.optIn)setTimeout(function(){publish(false)},800);
 </div>
 <script>
 (function(){
- var APP='Kernal Keep', VER='v1.1.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='Kernal Keep', VER='v1.1.4', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
